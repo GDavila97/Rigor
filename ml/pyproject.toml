@@ -1,0 +1,30 @@
+[project]
+name = "rigor-ml"
+version = "0.1.0"
+description = "Training, evaluation and interpretability of Rigor's verification model"
+license = "Apache-2.0"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy==2.5.0",
+    "pip-audit==2.10.1",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[tool.uv]
+package = false
+required-version = ">=0.13.7,<0.15"
+
+[tool.mypy]
+strict = true
+files = ["."]
+exclude = ["^\\.venv/"]
+explicit_package_bases = true
+
+[tool.pytest]
+testpaths = ["tests"]
+addopts = ["-ra", "--import-mode=importlib"]
+strict = true
