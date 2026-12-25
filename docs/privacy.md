@@ -44,7 +44,7 @@ Desactiva toda consulta externa. El análisis usa entonces solo lo aportado: el 
 
 ## Registros y errores
 
-- Los registros guardan identificadores, nunca texto de los documentos.
+- Los registros guardan identificadores, nunca texto de los documentos. De un error guardan su tipo y dónde ocurrió, no su mensaje, porque podría citar el contenido.
 - Sentry está apagado por defecto y solo se activa con un DSN propio. Aun así, antes de enviar un error se eliminan el mensaje, las variables, los cuerpos de petición, las direcciones visitadas, los registros y las métricas. Pruebas automáticas lo comprueban en la API y en la web.
 
 ## Borrado

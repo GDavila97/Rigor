@@ -42,3 +42,34 @@ def test_level_is_respected(capsys: pytest.CaptureFixture[str]) -> None:
     structlog.get_logger("rigor.test").info("ignored")
 
     assert capsys.readouterr().out == ""
+
+
+def test_exceptions_are_logged_without_their_message(capsys: pytest.CaptureFixture[str]) -> None:
+    configure_logging("INFO")
+    paragraph = "texto del documento"
+
+    try:
+        try:
+            raise ValueError(paragraph)
+        except ValueError as error:
+            raise RuntimeError(paragraph) from error
+    except RuntimeError as error:
+        structlog.get_logger("rigor.test").exception("Etapa fallida")
+        logging.getLogger("uvicorn.error").error("failed", exc_info=error)
+
+    output = capsys.readouterr().out
+    assert paragraph not in output
+    for line in output.splitlines():
+        causes = json.loads(line)["exception"]
+        assert [cause["type"] for cause in causes] == ["RuntimeError", "ValueError"]
+        assert "test_logs.py" in causes[0]["frames"][0]
+
+
+def test_an_exception_log_without_an_active_error_is_still_valid(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    configure_logging("INFO")
+
+    structlog.get_logger("rigor.test").error("Sin error activo", exc_info=True)
+
+    assert "exception" not in json.loads(capsys.readouterr().out)
