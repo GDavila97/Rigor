@@ -56,6 +56,7 @@ docs            Documentación
 - Docker con Compose, para los servicios.
 - Para ejecutar los modelos, cuando estén disponibles: GPU NVIDIA con 8 GB de VRAM o más. El estado actual no necesita GPU.
 
+- `psql`, solo para las pruebas de integración.
 ## Desarrollo
 
 Todos los comandos se ejecutan desde la raíz del repositorio.
@@ -107,7 +108,15 @@ pnpm dev:site
 | Python | `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, `uv run pytest --cov`, `uv run pip-audit --skip-editable` |
 | Antes de cada commit | `scripts/check-leaks.sh` |
 
-Las pruebas de integración solo corren si `TEST_DATABASE_URL` está definida.
+Las pruebas de integración solo corren si `TEST_DATABASE_URL` está definida. Necesitan un servidor aparte del de desarrollo, porque crean y borran bases y roles; si detectan los roles de una instalación, se detienen. Para levantar uno temporal:
+
+```bash
+docker run --rm -d --name rigor-test -p 127.0.0.1:55432:5432 \
+  -e POSTGRES_PASSWORD=solo-para-pruebas pgvector/pgvector:1.0.0-pg16
+TEST_DATABASE_URL=postgresql://postgres:solo-para-pruebas@127.0.0.1:55432/postgres \
+  uv run pytest --cov
+docker stop rigor-test    # elimina el contenedor y sus datos
+```
 
 ## Variables de entorno
 
@@ -126,7 +135,7 @@ La API no arranca si falta una variable obligatoria o si su valor es inseguro. [
 | `GROBID_URL`, `OLLAMA_BASE_URL` | No | Direcciones de los servicios de extracción y del LLM |
 | `LOG_LEVEL` | No | Detalle de los registros |
 | `SENTRY_DSN`, `VITE_SENTRY_DSN` | No | Reporte de errores, apagado si están vacías |
-| `TEST_DATABASE_URL` | No | Base de datos de las pruebas de integración |
+| `TEST_DATABASE_URL` | No | Servidor exclusivo para las pruebas de integración |
 
 ## Licencia
 
