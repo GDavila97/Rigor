@@ -11,13 +11,13 @@ afterEach(async () => {
   Sentry.getCurrentScope().setClient(undefined);
 });
 
-describe('monitoring', () => {
-  it.each([undefined, ''])('stays off without a DSN (%j)', async (dsn) => {
+describe('monitoreo', () => {
+  it.each([undefined, ''])('queda apagado sin un DSN (%j)', async (dsn) => {
     expect(await startMonitoring(dsn)).toBe(false);
     expect(Sentry.getClient()).toBeUndefined();
   });
 
-  it('sends errors without any document text', async () => {
+  it('envía errores sin texto de documentos', async () => {
     const sent: string[] = [];
     const recordingTransport = () => ({
       send: (envelope: unknown) => {
@@ -44,7 +44,7 @@ describe('monitoring', () => {
   it.each([
     { type: undefined, message: MARK },
     { type: undefined, message: MARK, exception: { values: [{ value: MARK }] } },
-  ])('strips events that carry no stack trace', (event) => {
+  ])('limpia los eventos que no traen traza', (event) => {
     expect(JSON.stringify(stripContent(event))).not.toContain(MARK);
   });
 });

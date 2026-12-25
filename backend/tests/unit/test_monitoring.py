@@ -34,7 +34,7 @@ def isolated_sentry() -> Iterator[None]:
 
 def test_stays_off_without_dsn(monkeypatch: pytest.MonkeyPatch) -> None:
     def fail_if_called(**_options: object) -> None:
-        pytest.fail("Sentry must not be initialized without a DSN")
+        pytest.fail("Sentry no debe iniciarse sin un DSN")
 
     monkeypatch.setattr(sentry_sdk, "init", fail_if_called)
 

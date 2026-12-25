@@ -1,10 +1,10 @@
-# Dependencies
+# Dependencias
 node_modules/
 .pnpm-store/
 .yarn/*
 !.yarn/releases
 
-# Builds and caches
+# Compilaciones y cachés
 .next/
 out/
 dist/
@@ -15,37 +15,33 @@ build/
 *.tsbuildinfo
 next-env.d.ts
 
-# Testing
+# Pruebas
 coverage/
 playwright-report/
 test-results/
 
-# Env and secrets
+# Variables de entorno y secretos
 .env
 .env.*
 !.env.example
 *.pem
 *.key
 
-# Supabase local
-supabase/.temp/
-supabase/.branches/
-
-# Logs
+# Registros
 logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
-# OS and editors
+# Sistema y editores
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
 
-# AI tooling and working docs
+# Archivos de trabajo locales
 CLAUDE.md
 CLAUDE.local.md
 AGENTS.md
@@ -57,14 +53,14 @@ GEMINI.md
 .github/copilot-instructions.md
 .planning/
 
-# Model weights
+# Pesos de modelos
 *.gguf
 *.onnx
 *.safetensors
 *.bin
 models/
 
-# Heavy media sources
+# Multimedia pesada
 *.psd
 *.ai
 *.fig
@@ -94,7 +90,7 @@ coverage.xml
 playwright/.cache/
 blob-report/
 
-# Credentials
+# Credenciales
 *.p12
 *.pfx
 *.jks
@@ -105,7 +101,7 @@ client_secret*.json
 secrets/
 .netrc
 
-# Rigor data, models and datasets
+# Datos, modelos y conjuntos de datos
 datos/
 modelos/
 *.pt

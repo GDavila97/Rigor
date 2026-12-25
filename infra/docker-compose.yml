@@ -7,7 +7,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-rigor}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       POSTGRES_DB: ${POSTGRES_DB:-rigor}
     ports:
       - '${BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432'
@@ -25,7 +25,7 @@ services:
     profiles: [gpu, full]
     restart: unless-stopped
     init: true
-    # The PDF parser can crash and leave core dumps holding document content.
+    # Si el lector de PDF falla, un volcado de memoria podría contener texto del documento.
     ulimits:
       core: 0
     ports:

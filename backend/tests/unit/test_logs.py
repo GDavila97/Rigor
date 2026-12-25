@@ -20,10 +20,10 @@ def restore_logging() -> Iterator[None]:
 def test_structlog_events_are_json(capsys: pytest.CaptureFixture[str]) -> None:
     configure_logging("INFO")
 
-    structlog.get_logger("rigor.test").info("stage_finished", project_id="p1")
+    structlog.get_logger("rigor.test").info("Etapa terminada", project_id="p1")
 
     record = json.loads(capsys.readouterr().out)
-    assert record["event"] == "stage_finished"
+    assert record["event"] == "Etapa terminada"
     assert record["project_id"] == "p1"
     assert record["level"] == "info"
 

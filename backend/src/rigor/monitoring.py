@@ -12,7 +12,7 @@ ALLOWED_EVENT_KEYS = frozenset(
 )
 ALLOWED_FRAME_KEYS = frozenset({"filename", "function", "module", "lineno", "in_app"})
 
-# Replaces send_default_pii=False, removed in sentry-sdk 3; omitted categories default to on.
+# Sustituye a send_default_pii=False, retirado en sentry-sdk 3; lo omitido queda activo.
 COLLECT_NOTHING: "DataCollectionUserOptions" = {
     "user_info": False,
     "cookies": {"mode": "off"},
@@ -51,7 +51,7 @@ def _discard(_item: object, _hint: object) -> None:
 
 
 def strip_content(event: "Event", _hint: "Hint") -> "Event":
-    """Keep only where an error happened, never what was being processed."""
+    """Conserva dónde ocurrió el error, nunca lo que se estaba procesando."""
     fields: dict[str, Any] = dict(event)
     safe = {key: value for key, value in fields.items() if key in ALLOWED_EVENT_KEYS}
     if "exception" in safe:

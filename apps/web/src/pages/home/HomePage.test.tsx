@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe('HomePage', () => {
-  it('switches between the light and dark themes', async () => {
+  it('cambia entre el tema claro y el oscuro', async () => {
     preferDarkTheme(false);
     const user = userEvent.setup();
     render(<HomePage />);
@@ -31,7 +31,7 @@ describe('HomePage', () => {
     expect(root.dataset.theme).toBe('light');
   });
 
-  it('starts with the theme of the system', () => {
+  it('empieza con el tema del sistema', () => {
     preferDarkTheme(true);
     render(<HomePage />);
 

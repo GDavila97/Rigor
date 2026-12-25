@@ -15,5 +15,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Rigor")
     app.include_router(health_router)
 
-    structlog.get_logger(__name__).info("app_created", monitoring_enabled=monitoring_enabled)
+    structlog.get_logger(__name__).info(
+        "Aplicación iniciada", monitoring_enabled=monitoring_enabled
+    )
     return app

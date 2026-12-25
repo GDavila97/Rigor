@@ -2,7 +2,7 @@ import type { BrowserOptions } from '@sentry/react';
 
 import { stripContent } from './stripContent';
 
-/** Sentry is loaded only when a DSN is configured. */
+/** Sentry solo se carga cuando hay un DSN configurado. */
 export async function startMonitoring(
   dsn: string | undefined,
   overrides: Pick<BrowserOptions, 'transport'> = {},
@@ -12,7 +12,7 @@ export async function startMonitoring(
   const { init, globalHandlersIntegration } = await import('@sentry/react');
   init({
     dsn,
-    // Default integrations record clicks, URLs and console output.
+    // Las integraciones por defecto registran clics, direcciones y la consola.
     defaultIntegrations: false,
     integrations: [globalHandlersIntegration()],
     maxBreadcrumbs: 0,

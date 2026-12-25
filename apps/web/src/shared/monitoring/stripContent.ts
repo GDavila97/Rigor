@@ -1,6 +1,6 @@
 import type { ErrorEvent, Exception } from '@sentry/react';
 
-/** Keeps only where an error happened, never what was being processed. */
+/** Conserva dónde ocurrió el error, nunca lo que se estaba procesando. */
 export function stripContent(event: ErrorEvent): ErrorEvent {
   return {
     type: undefined,

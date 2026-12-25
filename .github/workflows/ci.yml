@@ -41,15 +41,20 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
-      - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run mypy
+      - name: Instalar dependencias
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Formato
+        run: uv run ruff format --check .
+      - name: Tipos
+        run: uv run mypy
       - name: Pruebas unitarias y de integración
         run: uv run pytest --cov
         env:
           TEST_DATABASE_URL: postgresql://rigor:ci-only-password@127.0.0.1:5432/rigor_test
-      - run: uv run pip-audit --skip-editable
+      - name: Auditoría de dependencias
+        run: uv run pip-audit --skip-editable
 
   web:
     name: Web, sitio y ui
@@ -66,14 +71,22 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm --filter @rigor/web build
-      - run: pnpm --filter @rigor/site build
-      - run: pnpm audit
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Formato
+        run: pnpm format:check
+      - name: Tipos
+        run: pnpm typecheck
+      - name: Pruebas unitarias
+        run: pnpm test
+      - name: Compilar la app web
+        run: pnpm --filter @rigor/web build
+      - name: Compilar el sitio
+        run: pnpm --filter @rigor/site build
+      - name: Auditoría de dependencias
+        run: pnpm audit
 
   compose:
     name: Docker Compose
@@ -83,6 +96,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker compose -f infra/docker-compose.yml --profile full config --quiet
+      - name: Validar la configuración
+        run: docker compose -f infra/docker-compose.yml --profile full config --quiet
         env:
           POSTGRES_PASSWORD: ci-only-password

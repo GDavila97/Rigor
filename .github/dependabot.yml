@@ -6,7 +6,7 @@ updates:
     schedule:
       interval: weekly
     groups:
-      python:
+      dependencias-python:
         patterns: ['*']
 
   - package-ecosystem: npm
@@ -14,10 +14,10 @@ updates:
     schedule:
       interval: weekly
     groups:
-      npm:
+      dependencias-web:
         patterns: ['*']
     ignore:
-      # typescript-eslint supports TypeScript below 6.1.
+      # typescript-eslint admite TypeScript anterior a la 6.1.
       - dependency-name: typescript
         versions: ['>=6.1']
 
@@ -26,7 +26,7 @@ updates:
     schedule:
       interval: weekly
     groups:
-      actions:
+      acciones-de-github:
         patterns: ['*']
 
   - package-ecosystem: docker-compose
@@ -34,9 +34,9 @@ updates:
     schedule:
       interval: weekly
     groups:
-      docker:
+      imagenes-docker:
         patterns: ['*']
     ignore:
-      # Newer majors need a data migration.
+      # Una versión mayor puede exigir migrar los datos.
       - dependency-name: pgvector/pgvector
         update-types: ['version-update:semver-major']

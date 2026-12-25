@@ -12,8 +12,8 @@ def database_url() -> str:
     if url:
         return url
     if os.environ.get("CI"):
-        pytest.fail("TEST_DATABASE_URL is required in CI")
-    pytest.skip("TEST_DATABASE_URL is not set")
+        pytest.fail("TEST_DATABASE_URL es obligatoria en el CI")
+    pytest.skip("TEST_DATABASE_URL no está definida")
 
 
 def test_connects_to_postgres(database_url: str) -> None:
