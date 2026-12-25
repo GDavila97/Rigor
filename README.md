@@ -1,100 +1,117 @@
 # Rigor
 
-**Transparent citation verification for theses, papers and other academic documents.**
+**Verificación transparente de citas para tesis, artículos y otros documentos académicos.**
 
-Rigor checks that every source you cite exists and says what your text claims. It works in Spanish, compares claims with sources in other languages, and shows how the model reached each verdict so you can decide whether to trust it. Your document never leaves your computer.
+Rigor comprueba que cada fuente citada exista y que diga lo que el texto afirma. Trabaja en español, contrasta afirmaciones con fuentes en otros idiomas y muestra cómo llegó el modelo a cada veredicto, para que se pueda decidir si confiar en él. El documento nunca sale del equipo donde se analiza.
 
-It reviews three things:
+Revisa tres cosas:
 
-1. **The bibliography:** whether each reference exists, its data is correct and it has not been retracted.
-2. **Each sentence with a citation:** whether the source supports it, partially supports it, does not support it or contradicts it, with the exact passage as evidence.
-3. **Its own reasoning:** a trace of the process and a view inside the model.
+1. **La bibliografía:** que cada referencia exista, que sus datos sean correctos y que no esté retractada.
+2. **Cada frase con cita:** si la fuente la respalda, la respalda en parte, no la respalda o la contradice, con el pasaje exacto como evidencia.
+3. **Su propio razonamiento:** una traza del proceso y una vista del interior del modelo.
 
-## Status
+## Estado
 
-In development, phase F0: repository and foundations. The features above are not available yet. What exists today is the project structure, a minimal API, a start screen, a one-page site and the quality checks.
+En desarrollo, fase F0: repositorio y cimientos. Las funciones anteriores todavía no están disponibles. Hoy existen la estructura del proyecto, una API mínima, una pantalla de inicio, un sitio de una página y los controles de calidad.
 
 ## Stack
 
-| Part | Technology |
+| Parte | Tecnología |
 |---|---|
-| App | React, TypeScript, Vite |
-| Public site | Next.js, static export |
-| API and workers | Python, FastAPI, Pydantic |
-| Data, vectors and job queue | PostgreSQL 16, pgvector |
-| PDF extraction | GROBID |
-| Models (planned) | PyTorch, Transformers, Ollama |
+| App | React, TypeScript y Vite |
+| Sitio público | Next.js con exportación estática |
+| API y workers | Python, FastAPI y Pydantic |
+| Datos, vectores y cola de trabajos | PostgreSQL 16 y pgvector |
+| Extracción de PDF | GROBID |
+| Modelos (previsto) | PyTorch, Transformers y Ollama |
 
-## Architecture
+## Arquitectura
 
-The backend is hexagonal and runs each analysis as a pipeline of resumable stages. Everything runs locally with Docker Compose; the public site is static and never receives documents. Read [the architecture](docs/architecture.md), [the decision records](docs/adr/README.md) and [the privacy commitments](docs/privacy.md) (in Spanish).
+El backend es hexagonal y ejecuta cada análisis como un pipeline de etapas reanudables. Todo corre en local con Docker Compose. El sitio público es estático y nunca recibe documentos.
 
 ```
 apps/web        App
-apps/site       Public site
-packages/ui     Design tokens, typefaces and shared components
-backend         API, analysis pipeline and workers
-ml              Training, evaluation and interpretability
+apps/site       Sitio público
+packages/ui     Tokens de diseño, tipografías y componentes compartidos
+backend         API, pipeline de análisis y workers
+ml              Entrenamiento, evaluación e interpretabilidad
 infra           Docker Compose
-docs            Architecture, decisions and privacy
+scripts         Herramientas del repositorio
+docs            Documentación
 ```
 
-## Development
+| Documento | Contenido |
+|---|---|
+| [Arquitectura](docs/architecture.md) | Componentes, pipeline, organización del código y versiones |
+| [Decisiones](docs/adr/README.md) | Registro de decisiones de arquitectura (ADR) |
+| [Privacidad](docs/privacy.md) | Qué datos salen del equipo y cuáles nunca |
+| [Glosario](docs/glossary.md) | Equivalencias entre los términos en español y el código |
+| [Revisión de fugas](docs/leak-checks.md) | Escaneo de secretos y datos personales |
 
-You need Node.js 26.15.1, pnpm, [uv](https://docs.astral.sh/uv/) 0.13.7 or later and, for the services, Docker. uv installs the right Python version and pnpm switches to the pinned release by itself.
+## Requisitos
+
+- Node.js 26.15.1 y pnpm. pnpm cambia por sí mismo a la versión fijada.
+- [uv](https://docs.astral.sh/uv/) 0.13.7 o posterior, anterior a la 0.15. uv instala la versión de Python fijada.
+- Docker con Compose, para los servicios.
+- Para ejecutar los modelos, cuando estén disponibles: GPU NVIDIA con 8 GB de VRAM o más. El estado actual no necesita GPU.
+
+## Desarrollo
+
+Todos los comandos se ejecutan desde la raíz del repositorio.
 
 ```bash
-cp .env.example .env    # then fill in SECRET_KEY, DATABASE_URL and POSTGRES_PASSWORD
+cp .env.example .env    # completar SECRET_KEY, DATABASE_URL y POSTGRES_PASSWORD
 pnpm install
 uv sync
 ```
 
-Start PostgreSQL:
+Levantar PostgreSQL:
 
 ```bash
 docker compose --env-file .env -f infra/docker-compose.yml --profile dev up -d
 ```
 
-The `gpu` and `full` profiles add GROBID. Ports are published on `127.0.0.1` only, unless you change `BIND_ADDRESS`.
+Los perfiles `gpu` y `full` añaden GROBID. Los puertos se publican solo en `127.0.0.1`, salvo que se cambie `BIND_ADDRESS`.
 
-Start the API at http://127.0.0.1:8000:
+Iniciar la API en http://127.0.0.1:8000:
 
 ```bash
 uv run --env-file .env uvicorn rigor.api.main:create_app --factory --reload --reload-dir backend/src
 ```
 
-Start the app at http://127.0.0.1:5173 and the site at http://127.0.0.1:3000:
+Iniciar la app en http://127.0.0.1:5173 y el sitio en http://127.0.0.1:3000:
 
 ```bash
 pnpm dev
 pnpm dev:site
 ```
 
-### Checks
+### Comprobaciones
 
-| Where | Commands |
+| Parte | Comandos |
 |---|---|
-| Web | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` |
-| Python | `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, `uv run pytest` |
+| Web | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm audit` |
+| Python | `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, `uv run pytest --cov`, `uv run pip-audit --skip-editable` |
+| Antes de cada commit | `scripts/check-leaks.sh` |
 
-Add `--cov` to `pytest` to measure coverage. The integration tests run only when `TEST_DATABASE_URL` is set.
+Las pruebas de integración solo corren si `TEST_DATABASE_URL` está definida.
 
-## Environment variables
+## Variables de entorno
 
-The API does not start if a required variable is missing or unsafe. [`.env.example`](.env.example) describes every variable.
+La API no arranca si falta una variable obligatoria o si su valor es inseguro. [`.env.example`](.env.example) describe cada una.
 
-| Variable | Required | Purpose |
+| Variable | Obligatoria | Para qué sirve |
 |---|---|---|
-| `SECRET_KEY` | Yes | Signs sessions; at least 32 random characters |
-| `DATABASE_URL` | Yes | PostgreSQL connection |
-| `POSTGRES_PASSWORD` | For Docker Compose | Password of the PostgreSQL container |
-| `POSTGRES_USER`, `POSTGRES_DB` | No | User and database of the container |
-| `BIND_ADDRESS`, `POSTGRES_PORT`, `GROBID_PORT` | No | Where the containers publish their ports |
-| `GROBID_URL`, `OLLAMA_BASE_URL` | No | Addresses of the extraction and LLM services |
-| `LOG_LEVEL` | No | Log detail |
-| `SENTRY_DSN`, `VITE_SENTRY_DSN` | No | Error reporting, off when blank |
-| `TEST_DATABASE_URL` | No | Database for the integration tests |
+| `SECRET_KEY` | Sí | Firma las sesiones; al menos 32 caracteres aleatorios |
+| `DATABASE_URL` | Sí | Conexión a PostgreSQL |
+| `POSTGRES_PASSWORD` | Para Docker Compose | Contraseña del contenedor de PostgreSQL |
+| `POSTGRES_USER`, `POSTGRES_DB` | No | Usuario y base de datos del contenedor |
+| `BIND_ADDRESS`, `POSTGRES_PORT`, `GROBID_PORT` | No | Dónde publican sus puertos los contenedores |
+| `GROBID_URL`, `OLLAMA_BASE_URL` | No | Direcciones de los servicios de extracción y del LLM |
+| `LOG_LEVEL` | No | Detalle de los registros |
+| `SENTRY_DSN`, `VITE_SENTRY_DSN` | No | Reporte de errores, apagado si están vacías |
+| `TEST_DATABASE_URL` | No | Base de datos de las pruebas de integración |
 
-## License
+## Licencia
 
 [Apache-2.0](LICENSE) © 2026 Gustavo de Ávila Herrera

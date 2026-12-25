@@ -1,6 +1,6 @@
 # Arquitectura de Rigor
 
-Rigor comprueba que cada referencia de un documento académico exista y que diga lo que el texto afirma. Corre en local, sobre una PC con GPU NVIDIA, y el texto del documento nunca sale de esa máquina.
+Rigor comprueba que cada referencia de un documento académico exista y que diga lo que el texto afirma. Corre en local, en un equipo con GPU NVIDIA de 8 GB de VRAM o más, y el texto del documento nunca sale de esa máquina.
 
 Este documento describe la arquitectura objetivo. El estado de la implementación está en el [README](../README.md) y el porqué de cada decisión, en los [ADR](adr/README.md).
 
@@ -20,7 +20,7 @@ flowchart LR
     site[site: página pública en Vercel]
 ```
 
-Todo lo anterior corre en la máquina del usuario, salvo las fuentes abiertas y la página pública. La página pública es estática, no se conecta con la app y no recibe documentos.
+Todo corre en el equipo de quien lo instala, salvo las fuentes abiertas y la página pública. La página pública es estática, no se conecta con la app y no recibe documentos.
 
 ## Componentes
 
@@ -70,10 +70,10 @@ Son candidatos: la elección final se hace con los datos de la evaluación.
 |---|---|---|
 | Embeddings | multilingual-e5-base (alternativas: BGE-M3, Qwen3-Embedding-0.6B) | MIT (alternativas: MIT, Apache 2.0) |
 | Reordenador | bge-reranker-v2-m3 | Apache 2.0 |
-| Decisión | mDeBERTa-v3-base-xnli-multilingual-nli-2mil7, ajustado por nosotros | MIT |
+| Decisión | mDeBERTa-v3-base-xnli-multilingual-nli-2mil7, ajustado en el proyecto | MIT |
 | LLM local | qwen3.5:4b en Ollama | Apache 2.0 |
 
-El presupuesto es de 8 GB de VRAM. Con un LLM de 4B caben todos los modelos a la vez; con uno de 8B se cargan por turnos ([ADR-0009](adr/0009-un-solo-worker-gpu.md)).
+El diseño parte de 8 GB de VRAM. Con un LLM de 4B caben todos los modelos a la vez; con uno de 8B se cargan por turnos ([ADR-0009](adr/0009-un-solo-worker-gpu.md)).
 
 ## Transparencia
 
@@ -95,10 +95,19 @@ backend/src/rigor/
   workers/            Arranque de worker-cpu y worker-gpu
 ml/                   training, evaluation, interpretability y datasets
 infra/                Docker Compose
+scripts/              Herramientas del repositorio
 docs/                 Arquitectura, ADR y privacidad
 ```
 
 La configuración (`config.py`), los logs (`logs.py`) y el monitoreo (`monitoring.py`) están en la raíz del paquete `rigor` porque los comparten la API y los workers.
+
+### Convención de nombres
+
+- **En inglés:** los identificadores del código, es decir, clases, funciones, variables, tablas, columnas, valores de enumeraciones, archivos y rutas de la API.
+- **En español:** lo que lee una persona, es decir, la interfaz, la documentación, los comentarios, las pruebas descritas con texto y los mensajes de error y de registro.
+- **Términos del dominio:** cada concepto tiene un único nombre en inglés, definido en el [glosario](glossary.md). Un concepto nuevo se añade ahí antes de usarlo en el código.
+- **Bases de datos:** tablas y columnas en `snake_case`, con las tablas en singular. Los valores de enumeraciones también van en `snake_case`.
+- **Commits:** tipo de Conventional Commits en inglés y descripción en español, en una sola línea.
 
 ### Workspace de Python
 

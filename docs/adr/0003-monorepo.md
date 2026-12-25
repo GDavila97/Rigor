@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Rigor tiene una app web, una página pública, un backend y código de ML. Lo desarrolla una sola persona.
+Rigor tiene una app web, una página pública, un backend y código de ML. Un cambio puede afectar a varios de ellos a la vez.
 
 ## Decisión
 

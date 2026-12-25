@@ -13,7 +13,7 @@ Usar Next.js con exportación estática, desplegado a mano en Vercel.
 
 ## Alternativas consideradas
 
-- **Astro.** También sirve para sitios estáticos, pero ya hay experiencia previa con Next.js.
+- **Astro.** También sirve para sitios estáticos, pero Next.js usa React, igual que la app, y puede compartir los componentes de `packages/ui` sin adaptadores.
 
 ## Consecuencias
 
