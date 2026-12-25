@@ -94,7 +94,7 @@ backend/src/rigor/
   api/                Rutas, esquemas y seguridad
   workers/            Arranque de worker-cpu y worker-gpu
 ml/                   training, evaluation, interpretability y datasets
-infra/                Docker Compose
+infra/                Docker Compose y roles de PostgreSQL
 scripts/              Herramientas del repositorio
 docs/                 Arquitectura, ADR y privacidad
 ```

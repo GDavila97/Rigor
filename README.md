@@ -35,7 +35,7 @@ apps/site       Sitio público
 packages/ui     Tokens de diseño, tipografías y componentes compartidos
 backend         API, pipeline de análisis y workers
 ml              Entrenamiento, evaluación e interpretabilidad
-infra           Docker Compose
+infra           Docker Compose y roles de PostgreSQL
 scripts         Herramientas del repositorio
 docs            Documentación
 ```
@@ -65,10 +65,14 @@ pnpm install
 uv sync
 ```
 
-Levantar PostgreSQL:
+`DATA_DIR` debe apuntar a una carpeta que ya exista, de preferencia fuera del repositorio.
+
+### Base de datos
+
+Levantar PostgreSQL. La primera vez crea también los roles, con las contraseñas de `.env`:
 
 ```bash
-docker compose --env-file .env -f infra/docker-compose.yml --profile dev up -d
+docker compose --env-file .env -f infra/docker-compose.yml --profile dev up -d --wait
 ```
 
 Los perfiles `gpu` y `full` añaden GROBID. Los puertos se publican solo en `127.0.0.1`, salvo que se cambie `BIND_ADDRESS`.

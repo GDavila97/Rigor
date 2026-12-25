@@ -102,6 +102,9 @@ jobs:
         run: docker compose -f infra/docker-compose.yml --profile full config --quiet
         env:
           POSTGRES_PASSWORD: ci-only-password
+          RIGOR_MIGRATIONS_PASSWORD: ci-only-password
+          RIGOR_APP_PASSWORD: ci-only-password
+          RIGOR_READONLY_PASSWORD: ci-only-password
 
   leaks:
     name: Fugas de información
