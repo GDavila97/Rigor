@@ -1,0 +1,120 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.yarn/*
+!.yarn/releases
+
+# Builds and caches
+.next/
+out/
+dist/
+build/
+.turbo/
+.vercel/
+.cache/
+*.tsbuildinfo
+next-env.d.ts
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# AI tooling and working docs
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+.claude/
+.cursor/
+.windsurf/
+.aider*
+.github/copilot-instructions.md
+.planning/
+
+# Model weights
+*.gguf
+*.onnx
+*.safetensors
+*.bin
+models/
+
+# Heavy media sources
+*.psd
+*.ai
+*.fig
+*.sketch
+*.mov
+*.mkv
+raw-media/
+raw-video/
+*.mp4
+*.webm
+*.avi
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Playwright
+playwright/.cache/
+blob-report/
+
+# Credentials
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+credentials*.json
+client_secret*.json
+secrets/
+.netrc
+
+# Rigor data, models and datasets
+datos/
+modelos/
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.npy
+*.parquet
+*.arrow
+*.jsonl
+*.tsv
+ml/datasets/data/
