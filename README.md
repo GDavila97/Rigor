@@ -60,7 +60,7 @@ docs            Documentación
 Todos los comandos se ejecutan desde la raíz del repositorio.
 
 ```bash
-cp .env.example .env    # completar SECRET_KEY, DATABASE_URL y POSTGRES_PASSWORD
+cp .env.example .env    # completar las variables obligatorias
 pnpm install
 uv sync
 ```
@@ -103,8 +103,11 @@ La API no arranca si falta una variable obligatoria o si su valor es inseguro. [
 | Variable | Obligatoria | Para qué sirve |
 |---|---|---|
 | `SECRET_KEY` | Sí | Firma las sesiones; al menos 32 caracteres aleatorios |
-| `DATABASE_URL` | Sí | Conexión a PostgreSQL |
-| `POSTGRES_PASSWORD` | Para Docker Compose | Contraseña del contenedor de PostgreSQL |
+| `DATABASE_URL` | Sí | Conexión de la app a PostgreSQL, con el rol `rigor_app` |
+| `DATA_DIR` | Sí | Carpeta de documentos y archivos temporales |
+| `MIGRATIONS_DATABASE_URL` | Para las migraciones | Conexión con el rol `rigor_migrations` |
+| `POSTGRES_PASSWORD` | Para Docker Compose | Contraseña del superusuario del contenedor |
+| `RIGOR_MIGRATIONS_PASSWORD`, `RIGOR_APP_PASSWORD`, `RIGOR_READONLY_PASSWORD` | Para Docker Compose | Contraseñas de los tres roles de la base |
 | `POSTGRES_USER`, `POSTGRES_DB` | No | Usuario y base de datos del contenedor |
 | `BIND_ADDRESS`, `POSTGRES_PORT`, `GROBID_PORT` | No | Dónde publican sus puertos los contenedores |
 | `GROBID_URL`, `OLLAMA_BASE_URL` | No | Direcciones de los servicios de extracción y del LLM |

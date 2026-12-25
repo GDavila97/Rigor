@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 VALID_ENVIRONMENT = {
@@ -8,9 +10,10 @@ OPTIONAL_VARIABLES = ("GROBID_URL", "OLLAMA_BASE_URL", "LOG_LEVEL", "SENTRY_DSN"
 
 
 @pytest.fixture
-def valid_environment(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+def valid_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, str]:
     for name in OPTIONAL_VARIABLES:
         monkeypatch.delenv(name, raising=False)
-    for name, value in VALID_ENVIRONMENT.items():
+    environment = {**VALID_ENVIRONMENT, "DATA_DIR": str(tmp_path)}
+    for name, value in environment.items():
         monkeypatch.setenv(name, value)
-    return dict(VALID_ENVIRONMENT)
+    return environment

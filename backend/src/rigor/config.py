@@ -1,3 +1,5 @@
+import os
+from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, HttpUrl, PostgresDsn, SecretStr, ValidationError
@@ -31,14 +33,36 @@ def _require_database_password(value: PostgresDsn) -> PostgresDsn:
     return value
 
 
-class Settings(BaseSettings):
+def _require_writable_directory(value: Path) -> Path:
+    if not value.is_absolute():
+        raise ValueError("debe ser una ruta absoluta")
+    if value == Path(value.anchor):
+        raise ValueError("no puede ser la raíz del sistema de archivos")
+    if not value.is_dir():
+        raise ValueError("debe ser una carpeta existente")
+    if not os.access(value, os.R_OK | os.W_OK | os.X_OK):
+        raise ValueError("debe permitir lectura y escritura")
+    return value
+
+
+type DatabaseUrl = Annotated[PostgresDsn, AfterValidator(_require_database_password)]
+
+
+class EnvironmentSettings(BaseSettings):
     # Un valor vacío cuenta como ausente: un .env.example sin editar no arranca la app.
     model_config = SettingsConfigDict(
         env_ignore_empty=True, extra="ignore", frozen=True, hide_input_in_errors=True
     )
 
+
+class MigrationSettings(EnvironmentSettings):
+    migrations_database_url: DatabaseUrl
+
+
+class Settings(EnvironmentSettings):
     secret_key: Annotated[SecretStr, AfterValidator(_require_strong_secret)]
-    database_url: Annotated[PostgresDsn, AfterValidator(_require_database_password)]
+    database_url: DatabaseUrl
+    data_dir: Annotated[Path, AfterValidator(_require_writable_directory)]
     grobid_url: HttpUrl = HttpUrl("http://127.0.0.1:8070")
     ollama_base_url: HttpUrl = HttpUrl("http://127.0.0.1:11434")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -46,8 +70,16 @@ class Settings(BaseSettings):
 
 
 def load_settings() -> Settings:
+    return _load(Settings)
+
+
+def load_migration_settings() -> MigrationSettings:
+    return _load(MigrationSettings)
+
+
+def _load[T: EnvironmentSettings](settings: type[T]) -> T:
     try:
-        return Settings()
+        return settings()
     except ValidationError as error:
         # El error original se descarta porque podría contener secretos.
         raise ConfigurationError(_describe(error)) from None
