@@ -1,0 +1,19 @@
+.rigor-button {
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--color-text);
+  background: transparent;
+  color: var(--color-text);
+  font: 500 0.9375rem / 1 var(--font-interface);
+  cursor: pointer;
+}
+
+.rigor-button:hover {
+  background: var(--color-panel);
+}
+
+.rigor-button[data-variant='primary'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}

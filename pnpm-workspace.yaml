@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  '@testing-library/dom': 10.4.2
+  '@testing-library/react': 16.3.3
+  '@types/node': 26.6.12
+  '@types/react': 19.3.4
+  '@types/react-dom': 19.3.0
+  '@vitest/coverage-v8': 5.1.2
+  jsdom: 31.3.0
+  react: 19.3.1
+  react-dom: 19.3.1
+  typescript: 6.0.3
+  vitest: 5.1.2
+
+minimumReleaseAgeStrict: true

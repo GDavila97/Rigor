@@ -1,0 +1,6 @@
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/newsreader/wght-italic.css';
+@import '@fontsource-variable/inter-tight';
+@import './tokens.css';
+@import './base.css';
+@import './button.css';

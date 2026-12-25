@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light dark;
+
+  --color-background: light-dark(#f7f5f0, #14130f);
+  --color-panel: light-dark(#eeeae0, #1d1b16);
+  --color-border: light-dark(#d3cdbe, #3a362c);
+  --color-text: light-dark(#16140f, #f2eee4);
+  --color-text-muted: light-dark(#5c5649, #b3ac9b);
+  --color-accent: light-dark(#b83a0a, #f2783c);
+  --color-on-accent: light-dark(#ffffff, #14130f);
+
+  --color-decision-supports: light-dark(#1d4e89, #8db8f2);
+  --color-decision-supports-soft: light-dark(#dce6f3, #1e2e45);
+  --color-decision-partially-supports: light-dark(#8a4e00, #f0b24a);
+  --color-decision-partially-supports-soft: light-dark(#f6e3be, #3e2e10);
+  --color-decision-does-not-support: light-dark(#b4471b, #f2895c);
+  --color-decision-contradicts: light-dark(#8e1b3a, #f08aa6);
+  --color-decision-inconclusive: light-dark(#6b6556, #b3ac9b);
+
+  --font-reading: 'Newsreader Variable', Georgia, serif;
+  --font-interface: 'Inter Tight Variable', system-ui, sans-serif;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
