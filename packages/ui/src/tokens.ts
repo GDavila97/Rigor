@@ -1,6 +1,6 @@
 export type ThemeName = 'light' | 'dark';
 
-export interface DecisionColor {
+export interface VerdictColor {
   text: string;
   soft?: string;
 }
@@ -13,12 +13,14 @@ export interface ThemeColors {
   textMuted: string;
   accent: string;
   onAccent: string;
-  decision: {
-    supports: DecisionColor;
-    partiallySupports: DecisionColor;
-    doesNotSupport: DecisionColor;
-    contradicts: DecisionColor;
-    inconclusive: DecisionColor;
+  /** Solo para barras, indicadores y rellenos con etiqueta o valor; nunca para texto. */
+  partialFill: string;
+  verdict: {
+    supports: VerdictColor;
+    partiallySupports: VerdictColor;
+    doesNotSupport: VerdictColor;
+    contradicts: VerdictColor;
+    inconclusive: VerdictColor;
   };
 }
 
@@ -31,7 +33,8 @@ export const colors: Record<ThemeName, ThemeColors> = {
     textMuted: '#5C5649',
     accent: '#B83A0A',
     onAccent: '#FFFFFF',
-    decision: {
+    partialFill: '#C7861F',
+    verdict: {
       supports: { text: '#1D4E89', soft: '#DCE6F3' },
       partiallySupports: { text: '#8A4E00', soft: '#F6E3BE' },
       doesNotSupport: { text: '#B4471B' },
@@ -47,7 +50,8 @@ export const colors: Record<ThemeName, ThemeColors> = {
     textMuted: '#B3AC9B',
     accent: '#F2783C',
     onAccent: '#14130F',
-    decision: {
+    partialFill: '#F0B24A',
+    verdict: {
       supports: { text: '#8DB8F2', soft: '#1E2E45' },
       partiallySupports: { text: '#F0B24A', soft: '#3E2E10' },
       doesNotSupport: { text: '#F2895C' },

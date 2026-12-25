@@ -8,14 +8,16 @@
   --color-text-muted: light-dark(#5c5649, #b3ac9b);
   --color-accent: light-dark(#b83a0a, #f2783c);
   --color-on-accent: light-dark(#ffffff, #14130f);
+  /* Solo para rellenos con etiqueta o valor, nunca para texto. */
+  --color-partial-fill: light-dark(#c7861f, #f0b24a);
 
-  --color-decision-supports: light-dark(#1d4e89, #8db8f2);
-  --color-decision-supports-soft: light-dark(#dce6f3, #1e2e45);
-  --color-decision-partially-supports: light-dark(#8a4e00, #f0b24a);
-  --color-decision-partially-supports-soft: light-dark(#f6e3be, #3e2e10);
-  --color-decision-does-not-support: light-dark(#b4471b, #f2895c);
-  --color-decision-contradicts: light-dark(#8e1b3a, #f08aa6);
-  --color-decision-inconclusive: light-dark(#6b6556, #b3ac9b);
+  --color-verdict-supports: light-dark(#1d4e89, #8db8f2);
+  --color-verdict-supports-soft: light-dark(#dce6f3, #1e2e45);
+  --color-verdict-partially-supports: light-dark(#8a4e00, #f0b24a);
+  --color-verdict-partially-supports-soft: light-dark(#f6e3be, #3e2e10);
+  --color-verdict-does-not-support: light-dark(#b4471b, #f2895c);
+  --color-verdict-contradicts: light-dark(#8e1b3a, #f08aa6);
+  --color-verdict-inconclusive: light-dark(#6b6556, #b3ac9b);
 
   --font-reading: 'Newsreader Variable', Georgia, serif;
   --font-interface: 'Inter Tight Variable', system-ui, sans-serif;
