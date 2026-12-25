@@ -1,0 +1,154 @@
+# Arquitectura de Rigor
+
+Rigor comprueba que cada referencia de un documento académico exista y que diga lo que el texto afirma. Corre en local, sobre una PC con GPU NVIDIA, y el texto del documento nunca sale de esa máquina.
+
+Este documento describe la arquitectura objetivo. El estado de la implementación está en el [README](../README.md) y el porqué de cada decisión, en los [ADR](adr/README.md).
+
+## Vista general
+
+```mermaid
+flowchart LR
+    navegador[Navegador] --> web[web: SPA]
+    web --> api[api: FastAPI]
+    api <--> postgres[(PostgreSQL 16 + pgvector)]
+    postgres <--> cpu[worker-cpu]
+    postgres <--> gpu[worker-gpu]
+    cpu --> grobid[GROBID]
+    cpu -- solo metadatos --> fuentes[Fuentes abiertas]
+    gpu --> modelos[Modelos propios en PyTorch]
+    gpu --> ollama[Ollama: LLM local]
+    site[site: página pública en Vercel]
+```
+
+Todo lo anterior corre en la máquina del usuario, salvo las fuentes abiertas y la página pública. La página pública es estática, no se conecta con la app y no recibe documentos.
+
+## Componentes
+
+| Componente | Qué hace | Tecnología |
+|---|---|---|
+| **web** | Carga, confirmación, resultados, transparencia y configuración | React, TypeScript y Vite |
+| **site** | Página pública con una demostración grabada | Next.js con exportación estática |
+| **api** | Autenticación, proyectos, subida de archivos, resultados, progreso en vivo y exportaciones | FastAPI, Pydantic, SQLAlchemy y Alembic |
+| **worker-cpu** | Extracción, búsqueda en fuentes abiertas, descargas de acceso abierto, troceo y reportes | Python |
+| **worker-gpu** | Embeddings, reordenamiento, decisión y captura de internos, un trabajo a la vez | PyTorch y Transformers |
+| **ollama** | Separa frases compuestas y redacta la explicación. Nunca decide el veredicto | LLM local cuantizado |
+| **grobid** | Extrae del PDF el texto, las citas y la bibliografía, y las enlaza | GROBID en CPU |
+| **postgres** | Datos, vectores y cola de trabajos | PostgreSQL 16 y pgvector |
+| **ml/** | Entrenamiento, evaluación y conjuntos de datos. No es un servicio | Scripts de Python |
+
+## Almacenamiento
+
+Los datos relacionales, los vectores y la cola viven en una sola base PostgreSQL con pgvector ([ADR-0001](adr/0001-postgresql-y-pgvector.md)). Los documentos, los textos extraídos y los internos del modelo van en disco, en una carpeta por proyecto. La base solo guarda su ruta y su hash.
+
+## Pipeline de análisis
+
+Cada etapa es un trabajo de la cola, guarda un punto de control y se puede reanudar sin repetir lo hecho.
+
+| # | Etapa | Dónde |
+|---|---|---|
+| 1 | Extraer citas, referencias y posiciones del documento | worker-cpu |
+| 2 | Importar el archivo del gestor o la biblioteca de Zotero y unir los datos | worker-cpu |
+| 3 | El usuario confirma o corrige lo detectado | web |
+| 4 | Resolver cada referencia en fuentes abiertas; detectar datos distintos y retracciones | worker-cpu |
+| 5 | Conseguir el texto: PDF propio o de Zotero, versión abierta legal o resumen | worker-cpu |
+| 6 | Trocear los textos en fragmentos con página y posición | worker-cpu |
+| 7 | Calcular embeddings de fragmentos y afirmaciones | worker-gpu |
+| 8 | Separar afirmaciones compuestas, con salida JSON validada | worker-gpu (Ollama) |
+| 9 | Buscar candidatos con pgvector y reordenarlos | worker-gpu |
+| 10 | Decidir con el modelo propio, calibrar la seguridad y capturar los internos | worker-gpu |
+| 11 | Verificar citas textuales y cifras con reglas | worker-cpu |
+| 12 | Redactar la explicación de lo ya decidido | worker-gpu (Ollama) |
+| 13 | Agregar veredictos por cita y resumen del documento | worker-cpu |
+
+Solo las etapas 4 y 5 salen a Internet, y solo con metadatos de las referencias. El modo sin conexión las salta.
+
+## Modelos
+
+Son candidatos: la elección final se hace con los datos de la evaluación.
+
+| Uso | Candidato | Licencia |
+|---|---|---|
+| Embeddings | multilingual-e5-base (alternativas: BGE-M3, Qwen3-Embedding-0.6B) | MIT (alternativas: MIT, Apache 2.0) |
+| Reordenador | bge-reranker-v2-m3 | Apache 2.0 |
+| Decisión | mDeBERTa-v3-base-xnli-multilingual-nli-2mil7, ajustado por nosotros | MIT |
+| LLM local | qwen3.5:4b en Ollama | Apache 2.0 |
+
+El presupuesto es de 8 GB de VRAM. Con un LLM de 4B caben todos los modelos a la vez; con uno de 8B se cargan por turnos ([ADR-0009](adr/0009-un-solo-worker-gpu.md)).
+
+## Transparencia
+
+La instrumentación del modelo es propia ([ADR-0010](adr/0010-instrumentacion-propia.md)): atención por capa y cabeza, decisión capa por capa mediante lente de logits, y palabras más importantes mediante gradientes integrados. Los internos se guardan en un archivo comprimido por decisión, lo que permite reproducir un análisis después sin GPU.
+
+## Organización del código
+
+```
+apps/web/             SPA de la app, con Feature-Sliced Design
+apps/site/            Página pública
+packages/ui/          Tokens Editorial A, tipografías y componentes compartidos
+backend/src/rigor/
+  domain/             Entidades y reglas puras
+  application/        Casos de uso
+  ports/              Interfaces hacia el exterior
+  adapters/           Implementaciones: postgres, grobid, crossref, zotero, ollama, torch...
+  pipeline/           Etapas, puntos de control y cola
+  api/                Rutas, esquemas y seguridad
+  workers/            Arranque de worker-cpu y worker-gpu
+ml/                   training, evaluation, interpretability y datasets
+infra/                Docker Compose
+docs/                 Arquitectura, ADR y privacidad
+```
+
+La configuración (`config.py`), los logs (`logs.py`) y el monitoreo (`monitoring.py`) están en la raíz del paquete `rigor` porque los comparten la API y los workers.
+
+### Principios y patrones
+
+- **Puertos y adaptadores en el backend.** El dominio y los casos de uso no conocen FastAPI, PostgreSQL ni PyTorch, así que cambiar un modelo o un proveedor no toca el núcleo.
+- **Pipeline por etapas.** Etapas pequeñas, idempotentes y reanudables, porque los análisis son largos.
+- **Feature-Sliced Design en la web.** Capas `app`, `pages`, `widgets`, `features`, `entities` y `shared`. Cada carpeta se crea cuando hace falta.
+- **SOLID, DRY, KISS y YAGNI.** Lo previsto para después tiene su lugar, pero no se implementa antes de tiempo.
+
+### Tokens de diseño
+
+`packages/ui` define los tokens como variables CSS y como objeto TypeScript, y una prueba exige que coincidan. El tema sigue al sistema, y se puede forzar con `data-theme="light"` o `data-theme="dark"` en `<html>`. Las tipografías se sirven con la app, sin pedirlas a terceros. Toda acción usa forma de botón, nunca solo texto subrayado.
+
+## Seguridad y privacidad
+
+El detalle de qué datos salen del equipo está en [privacy.md](privacy.md).
+
+Ya implementado:
+
+- **Configuración validada al arrancar.** La API no inicia si falta una variable obligatoria o si una clave es débil. El mensaje nombra la variable y nunca muestra su valor.
+- **Logs en JSON** con structlog, solo con identificadores.
+- **Sentry apagado por defecto** ([ADR-0013](adr/0013-monitoreo-opcional.md)). Con un DSN, solo envía el tipo de error y dónde ocurrió: sin mensajes, variables, cuerpos de petición, migas, logs ni métricas.
+- **Puertos en 127.0.0.1.** Publicarlos en la red local exige cambiar `BIND_ADDRESS`. GROBID y Ollama no tienen autenticación, así que nunca deben quedar expuestos fuera de esa red.
+
+Previsto:
+
+- **Sesiones** con cookie httpOnly, `Secure` y `SameSite=Strict`, token CSRF y contraseñas con Argon2id.
+- **Límites** de peticiones por IP y por cuenta, y bloqueo progresivo tras intentos fallidos.
+- **Cabeceras:** CSP estricta, HSTS y `Cache-Control: no-store` en el contenido del usuario.
+- **Archivos subidos:** límite de tamaño, verificación del tipo real, protección contra ZIP bombs y nombres generados por la app. El LaTeX se lee como texto y nunca se compila.
+- **Salida a Internet** limitada a una lista de hosts permitidos, comprobada con una prueba automática de no fuga ([ADR-0014](adr/0014-hosts-permitidos-y-prueba-de-no-fuga.md)).
+- **Borrado sin residuos** en base de datos, disco y cachés, con verificación posterior.
+
+## Calidad
+
+El CI corre en cada push a `main`: lint, formato, tipos, pruebas con umbral de cobertura del 90 % en el backend y la web, auditoría de dependencias, builds y validación del compose. No despliega nada: los despliegues son manuales.
+
+## Versiones elegidas
+
+Verificadas el 25 de diciembre de 2026 en sus fuentes oficiales.
+
+| Herramienta | Versión | Dónde se fija | Motivo |
+|---|---|---|---|
+| Node.js | 26.15.1 | `.nvmrc` | LTS activa |
+| pnpm | 12.30.1 | `package.json` | Versión estable vigente |
+| Python | 3.13.17 | `.python-version` | Compatible con PyTorch 2.16, Transformers 5.27 y Procrastinate 3.12 |
+| uv | 0.14.0 | `ci.yml` | Versión estable vigente. En local se acepta desde la 0.13.7 |
+| TypeScript | 6.0.3 | `pnpm-workspace.yaml` | `typescript-eslint` todavía no admite la 7 |
+| PostgreSQL y pgvector | 16 y 0.8.7 | `infra/docker-compose.yml` | Versión revisada en la planeación. La 1.0.0 se evaluará antes de crear el esquema |
+| GROBID | 0.9.1, variante `crf` | `infra/docker-compose.yml` | Corre en CPU y pesa cerca de 500 MB |
+
+La variante `full` de GROBID pesa cerca de 15 GB y conviene ejecutarla con GPU. Según su documentación, mejora entre 2 y 4 puntos de F1 en la lectura de referencias, y entre 2 y 5 al identificar el contexto de las citas. Las dos se compararán con documentos reales cuando se implemente la extracción.
+
+Las demás dependencias quedan fijadas en `backend/uv.lock`, `ml/uv.lock` y `pnpm-lock.yaml`. Las imágenes Docker y las acciones de GitHub se fijan además por su hash.
