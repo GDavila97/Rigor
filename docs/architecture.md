@@ -40,6 +40,22 @@ Todo corre en el equipo de quien lo instala, salvo las fuentes abiertas y la pá
 
 Los datos relacionales, los vectores y la cola viven en una sola base PostgreSQL con pgvector ([ADR-0001](adr/0001-postgresql-y-pgvector.md)). Los documentos, los textos extraídos y los internos del modelo van en disco, en una carpeta por proyecto. La base solo guarda su ruta y su hash.
 
+Las entidades, los índices, los roles y las reglas de borrado están en el [modelo de datos](data-model.md).
+
+### Archivos en disco
+
+`DATA_DIR` es la carpeta de datos. Debe existir y permitir escritura; si no, la app no arranca. Dentro hay tres carpetas:
+
+| Carpeta | Contenido | Cuándo se borra |
+|---|---|---|
+| `projects/<id>/` | Archivos de un proyecto | Con el proyecto |
+| `shared/` | Fuentes de acceso abierto, que pueden servir a varios proyectos | Cuando ningún proyecto las usa |
+| `tmp/<id>/` | Temporales de un trabajo | Al empezar cada intento y al terminar el trabajo |
+
+- Los nombres los genera la app. El nombre original de un archivo nunca forma parte de una ruta.
+- Toda ruta se comprueba antes de usarla: no puede salir de `DATA_DIR`, tampoco mediante enlaces simbólicos.
+- Si la escritura falla, se borra lo escrito. La fila que señala un archivo se crea después de guardarlo completo, así que un corte puede dejar un archivo sin dueño, pero nunca una fila que apunte a uno incompleto.
+
 ## Pipeline de análisis
 
 Cada etapa es un trabajo de la cola, guarda un punto de control y se puede reanudar sin repetir lo hecho.
@@ -174,3 +190,5 @@ Verificadas el 25 de diciembre de 2026 en sus fuentes oficiales.
 La variante `full` de GROBID pesa cerca de 15 GB y conviene ejecutarla con GPU. Según su documentación, mejora entre 2 y 4 puntos de F1 en la lectura de referencias, y entre 2 y 5 al identificar el contexto de las citas. Las dos se compararán con documentos reales cuando se implemente la extracción.
 
 Las demás dependencias quedan fijadas en `uv.lock` y `pnpm-lock.yaml`. Las imágenes Docker y las acciones de GitHub se fijan además por su hash.
+- **Roles de base de datos con lo mínimo.** La app no puede cambiar el esquema, y el rol de solo lectura no ve cuentas, sesiones ni configuración ([modelo de datos](data-model.md#roles)).
+- **Archivos confinados** a la carpeta de datos, con nombres generados por la app.
