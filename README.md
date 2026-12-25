@@ -97,6 +97,15 @@ Iniciar la app en http://127.0.0.1:5173 y el sitio en http://127.0.0.1:3000:
 
 ```bash
 pnpm dev
+Iniciar los workers, cada uno en su terminal:
+
+```bash
+uv run --env-file .env python -m rigor.workers cpu
+uv run --env-file .env python -m rigor.workers gpu
+```
+
+Se detienen con Ctrl+C, después de terminar el trabajo en curso. El de GPU arranca sin GPU, porque todavía no carga modelos.
+
 pnpm dev:site
 ```
 

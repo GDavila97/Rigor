@@ -76,7 +76,34 @@ Cada etapa es un trabajo de la cola, guarda un punto de control y se puede reanu
 | 12 | Redactar la explicación de lo ya decidido | worker-gpu (Ollama) |
 | 13 | Agregar veredictos por cita y resumen del documento | worker-cpu |
 
+El estado actual incluye la cola, los workers y una tarea de ejemplo, `file_check`, que comprueba que un documento guardado conserva su hash. Las etapas de la tabla se añaden sobre esa base.
+
 Solo las etapas 4 y 5 salen a Internet, y solo con metadatos de las referencias. El modo sin conexión las salta.
+
+### Cola y workers
+
+La cola es Procrastinate, dentro de PostgreSQL ([ADR-0007](adr/0007-cola-con-procrastinate.md)). Hay dos, `cpu` y `gpu`, y cada una tiene su worker.
+
+```mermaid
+sequenceDiagram
+    participant caso as Caso de uso
+    participant base as PostgreSQL
+    participant worker as Worker
+    caso->>base: Crea analysis_job y encola, en una transacción
+    worker->>base: Toma el trabajo
+    loop Cada paso pendiente
+        worker->>worker: Ejecuta el paso
+        worker->>base: Guarda el punto de control y el progreso
+    end
+    worker->>base: Marca el trabajo como completado
+```
+
+- **Reanudación.** Al reintentar, los pasos ya registrados en el punto de control no se repiten. Un paso interrumpido sí se ejecuta otra vez, así que debe dar el mismo resultado al repetirse.
+- **Datos entre pasos.** Lo que otro paso necesite va en la base o en la carpeta del proyecto. La carpeta temporal se vacía entre intentos.
+- **Reintentos.** Un trabajo que falla se reintenta hasta tres veces, con esperas crecientes. Después queda como fallido.
+- **Workers detenidos de golpe.** Cada minuto, el worker de CPU devuelve a la cola los trabajos cuyo worker dejó de responder, también los de GPU.
+- **Una GPU, un trabajo.** Los trabajos de `gpu` comparten un candado: nunca corren dos a la vez, aunque haya más de un worker ([ADR-0009](adr/0009-un-solo-worker-gpu.md)). El de CPU atiende dos a la vez.
+- **Errores.** `analysis_job.error` guarda solo el tipo de error. El mensaje podría contener texto del documento.
 
 ## Modelos
 
