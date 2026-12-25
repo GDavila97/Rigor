@@ -1,0 +1,19 @@
+.page {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2.5rem;
+  padding: clamp(1.5rem, 8vw, 7rem);
+}
+
+.name {
+  font-size: clamp(5rem, 20vw, 13rem);
+  font-style: italic;
+  letter-spacing: -0.04em;
+}
+
+.stop {
+  color: var(--color-accent);
+}
