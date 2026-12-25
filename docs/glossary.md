@@ -69,7 +69,8 @@ Los valores que no cambian entre idiomas aparecen iguales en las dos columnas.
 
 | Entidad y campo | Español | Inglés |
 |---|---|---|
-| `project`: estado → `status` | borrando | `deleting` |
+| `project`: estado → `status` | activo | `active` |
+| | borrando | `deleting` |
 | `document_version`: formato → `format` | pdf | `pdf` |
 | | docx | `docx` |
 | | latex | `latex` |
