@@ -12,9 +12,7 @@ export default defineConfig(
     '**/.next/',
     '**/coverage/',
     '**/next-env.d.ts',
-    'backend/',
-    'ml/',
-    '.planning/',
+    '.venv/',
   ]),
   js.configs.recommended,
   {

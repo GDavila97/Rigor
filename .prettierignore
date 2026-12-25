@@ -1,7 +1,6 @@
 pnpm-lock.yaml
+.venv/
 backend/
 ml/
 docs/
 README.md
-.planning/
-.claude/
