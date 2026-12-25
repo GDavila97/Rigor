@@ -100,6 +100,16 @@ docs/                 Arquitectura, ADR y privacidad
 
 La configuración (`config.py`), los logs (`logs.py`) y el monitoreo (`monitoring.py`) están en la raíz del paquete `rigor` porque los comparten la API y los workers.
 
+### Workspace de Python
+
+`backend` (`rigor-backend`) y `ml` (`rigor-ml`) forman un workspace de uv, definido en el `pyproject.toml` de la raíz. Comparten un solo `uv.lock`, un solo `.venv` y la configuración de ruff, mypy y pytest. Todos los comandos se ejecutan desde la raíz con `uv run`.
+
+Los paquetes siguen separados: `rigor-backend` no depende de `rigor-ml`, y así las dependencias de entrenamiento no llegan a la API. Para instalar solo un miembro, sin herramientas de desarrollo, como necesitan las imágenes Docker:
+
+```bash
+uv sync --locked --no-dev --package rigor-backend
+```
+
 ### Principios y patrones
 
 - **Puertos y adaptadores en el backend.** El dominio y los casos de uso no conocen FastAPI, PostgreSQL ni PyTorch, así que cambiar un modelo o un proveedor no toca el núcleo.
@@ -143,7 +153,7 @@ Verificadas el 25 de diciembre de 2026 en sus fuentes oficiales.
 |---|---|---|---|
 | Node.js | 26.15.1 | `.nvmrc` | LTS activa |
 | pnpm | 12.30.1 | `package.json` | Versión estable vigente |
-| Python | 3.13.17 | `backend/.python-version` y `ml/.python-version` | Compatible con PyTorch 2.16, Transformers 5.27 y Procrastinate 3.12 |
+| Python | 3.13.17 | `.python-version` | Compatible con PyTorch 2.16, Transformers 5.27 y Procrastinate 3.12 |
 | uv | 0.14.0 | `ci.yml` | Versión estable vigente. En local se acepta desde la 0.13.7 |
 | TypeScript | 6.0.3 | `pnpm-workspace.yaml` | `typescript-eslint` todavía no admite la 7 |
 | PostgreSQL y pgvector | 16 y 0.8.7 | `infra/docker-compose.yml` | Versión revisada en la planeación. La 1.0.0 se evaluará antes de crear el esquema |
@@ -151,4 +161,4 @@ Verificadas el 25 de diciembre de 2026 en sus fuentes oficiales.
 
 La variante `full` de GROBID pesa cerca de 15 GB y conviene ejecutarla con GPU. Según su documentación, mejora entre 2 y 4 puntos de F1 en la lectura de referencias, y entre 2 y 5 al identificar el contexto de las citas. Las dos se compararán con documentos reales cuando se implemente la extracción.
 
-Las demás dependencias quedan fijadas en `backend/uv.lock`, `ml/uv.lock` y `pnpm-lock.yaml`. Las imágenes Docker y las acciones de GitHub se fijan además por su hash.
+Las demás dependencias quedan fijadas en `uv.lock` y `pnpm-lock.yaml`. Las imágenes Docker y las acciones de GitHub se fijan además por su hash.

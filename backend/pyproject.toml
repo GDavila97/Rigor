@@ -1,7 +1,7 @@
 [project]
-name = "rigor"
+name = "rigor-backend"
 version = "0.1.0"
-description = "Transparent citation verification: API, analysis pipeline and workers"
+description = "Verificación transparente de citas: API, pipeline de análisis y workers"
 license = "Apache-2.0"
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -14,40 +14,9 @@ dependencies = [
     "uvicorn==0.58.0",
 ]
 
-[dependency-groups]
-dev = [
-    "httpx2==2.18.2",
-    "mypy==2.5.0",
-    "pip-audit==2.10.1",
-    "pytest==9.2.0",
-    "pytest-cov==7.1.0",
-    "ruff==0.17.8",
-]
-
 [build-system]
 requires = ["uv_build>=0.13.7,<0.15"]
 build-backend = "uv_build"
 
-[tool.uv]
-required-version = ">=0.13.7,<0.15"
-
-[tool.mypy]
-strict = true
-packages = ["rigor", "tests"]
-mypy_path = ["src", "."]
-explicit_package_bases = true
-plugins = ["pydantic.mypy"]
-
-[tool.pytest]
-testpaths = ["tests"]
-addopts = ["-ra", "--import-mode=importlib"]
-strict = true
-markers = ["integration: needs a running PostgreSQL (TEST_DATABASE_URL)"]
-
-[tool.coverage.run]
-source = ["rigor"]
-branch = true
-
-[tool.coverage.report]
-fail_under = 90
-show_missing = true
+[tool.uv.build-backend]
+module-name = "rigor"

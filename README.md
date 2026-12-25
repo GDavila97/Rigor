@@ -46,6 +46,7 @@ You need Node.js 26.15.1, pnpm, [uv](https://docs.astral.sh/uv/) 0.13.7 or later
 ```bash
 cp .env.example .env    # then fill in SECRET_KEY, DATABASE_URL and POSTGRES_PASSWORD
 pnpm install
+uv sync
 ```
 
 Start PostgreSQL:
@@ -59,9 +60,7 @@ The `gpu` and `full` profiles add GROBID. Ports are published on `127.0.0.1` onl
 Start the API at http://127.0.0.1:8000:
 
 ```bash
-cd backend
-uv sync
-uv run --env-file ../.env uvicorn rigor.api.main:create_app --factory --reload
+uv run --env-file .env uvicorn rigor.api.main:create_app --factory --reload --reload-dir backend/src
 ```
 
 Start the app at http://127.0.0.1:5173 and the site at http://127.0.0.1:3000:
@@ -75,10 +74,10 @@ pnpm dev:site
 
 | Where | Commands |
 |---|---|
-| Root | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` |
-| `backend`, `ml` | `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, `uv run pytest` |
+| Web | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` |
+| Python | `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, `uv run pytest` |
 
-In `backend`, add `--cov` to measure coverage. The integration tests run only when `TEST_DATABASE_URL` is set.
+Add `--cov` to `pytest` to measure coverage. The integration tests run only when `TEST_DATABASE_URL` is set.
 
 ## Environment variables
 

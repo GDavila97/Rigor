@@ -1,0 +1,47 @@
+[tool.uv]
+required-version = ">=0.13.7,<0.15"
+
+[tool.uv.workspace]
+members = ["backend", "ml"]
+
+[dependency-groups]
+dev = [
+    "httpx2==2.18.2",
+    "mypy==2.5.0",
+    "pip-audit==2.10.1",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.8",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["backend/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "C4", "SIM", "RUF", "PT", "PTH", "T20", "ERA", "ANN", "N"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+files = ["backend", "ml"]
+mypy_path = ["backend/src"]
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest]
+testpaths = ["backend/tests", "ml/tests"]
+addopts = ["-ra", "--import-mode=importlib"]
+strict = true
+markers = ["integration: necesita un PostgreSQL disponible (TEST_DATABASE_URL)"]
+
+[tool.coverage.run]
+source = ["rigor"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
