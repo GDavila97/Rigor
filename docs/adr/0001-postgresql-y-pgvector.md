@@ -22,3 +22,13 @@ Usar PostgreSQL 16 con pgvector, en Docker, para los datos relacionales, los vec
 - La base se mantiene ligera, porque los archivos grandes van en disco.
 - Hace falta un contenedor más.
 - Tras un borrado hay que programar un `VACUUM`, porque PostgreSQL no libera el espacio de los vectores de inmediato.
+
+## Notas
+
+**2026-12-25, versión de pgvector.** Se fija la 1.0.0, publicada el 2026-12-08. No hay datos que migrar. De sus notas de actualización, esto afecta a Rigor:
+
+- Los recorridos iterativos de HNSW quedan activos por defecto. Convienen a las búsquedas filtradas por fuente: si el filtro descarta candidatos, el índice sigue buscando hasta completar los resultados pedidos.
+- Pueden volver lentas las consultas que filtran por distancia y usan `LIMIT`. En ese caso, la búsqueda va en una CTE `MATERIALIZED` y el filtro por distancia, fuera de ella.
+- La imagen pasa de Debian Bookworm a Trixie. Solo importaría al reutilizar un volumen creado con la imagen anterior.
+
+Los cambios de IVFFlat no aplican, porque el índice elegido es HNSW.

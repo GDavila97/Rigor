@@ -156,7 +156,7 @@ Verificadas el 25 de diciembre de 2026 en sus fuentes oficiales.
 | Python | 3.13.17 | `.python-version` | Compatible con PyTorch 2.16, Transformers 5.27 y Procrastinate 3.12 |
 | uv | 0.14.0 | `ci.yml` | Versión estable vigente. En local se acepta desde la 0.13.7 |
 | TypeScript | 6.0.3 | `pnpm-workspace.yaml` | `typescript-eslint` todavía no admite la 7 |
-| PostgreSQL y pgvector | 16 y 0.8.7 | `infra/docker-compose.yml` | Versión revisada en la planeación. La 1.0.0 se evaluará antes de crear el esquema |
+| PostgreSQL y pgvector | 16 y 1.0.0 | `infra/docker-compose.yml` | Activa por defecto los recorridos iterativos de HNSW ([ADR-0001](adr/0001-postgresql-y-pgvector.md)) |
 | GROBID | 0.9.1, variante `crf` | `infra/docker-compose.yml` | Corre en CPU y pesa cerca de 500 MB |
 
 La variante `full` de GROBID pesa cerca de 15 GB y conviene ejecutarla con GPU. Según su documentación, mejora entre 2 y 4 puntos de F1 en la lectura de referencias, y entre 2 y 5 al identificar el contexto de las citas. Las dos se compararán con documentos reales cuando se implemente la extracción.
