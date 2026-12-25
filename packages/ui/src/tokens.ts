@@ -33,7 +33,7 @@ export const colors: Record<ThemeName, ThemeColors> = {
     textMuted: '#5C5649',
     accent: '#B83A0A',
     onAccent: '#FFFFFF',
-    partialFill: '#C7861F',
+    partialFill: '#B07312',
     verdict: {
       supports: { text: '#1D4E89', soft: '#DCE6F3' },
       partiallySupports: { text: '#8A4E00', soft: '#F6E3BE' },

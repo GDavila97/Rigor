@@ -130,7 +130,7 @@ uv sync --locked --no-dev --package rigor-backend
 
 `packages/ui` define los tokens como variables CSS y como objeto TypeScript, y una prueba exige que coincidan. El tema sigue al sistema, y se puede forzar con `data-theme="light"` o `data-theme="dark"` en `<html>`. Las tipografías se sirven con la app, sin pedirlas a terceros. Toda acción usa forma de botón, nunca solo texto subrayado.
 
-Los colores de veredicto (`verdict`) cumplen el contraste AA para texto. `partialFill` es distinto: es el relleno de "respalda en parte" en barras e indicadores, y nunca se usa para texto. Sobre el fondo claro su contraste es de 2.8:1, menor que el 3:1 recomendado para gráficos, así que siempre va acompañado de una etiqueta o un valor.
+Los colores de veredicto (`verdict`) cumplen el contraste AA para texto. `partialFill` es distinto: es el relleno de "respalda en parte" en barras e indicadores, y nunca se usa para texto. En el tema claro su contraste es de 3.6:1 sobre el fondo y de 3.3:1 sobre el panel. Supera el 3:1 recomendado para gráficos, pero no el 4.5:1 que exige el texto. Va acompañado de una etiqueta o un valor, porque el color nunca es la única señal.
 
 ## Seguridad y privacidad
 

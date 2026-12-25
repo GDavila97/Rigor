@@ -9,7 +9,7 @@
   --color-accent: light-dark(#b83a0a, #f2783c);
   --color-on-accent: light-dark(#ffffff, #14130f);
   /* Solo para rellenos con etiqueta o valor, nunca para texto. */
-  --color-partial-fill: light-dark(#c7861f, #f0b24a);
+  --color-partial-fill: light-dark(#b07312, #f0b24a);
 
   --color-verdict-supports: light-dark(#1d4e89, #8db8f2);
   --color-verdict-supports-soft: light-dark(#dce6f3, #1e2e45);

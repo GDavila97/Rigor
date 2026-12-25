@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { colors, type VerdictColor, fonts, type ThemeName } from './tokens';
 
 const MIN_TEXT_CONTRAST = 4.5;
+const MIN_GRAPHIC_CONTRAST = 3;
 
 const css = readStyles('tokens.css');
 
@@ -62,13 +63,20 @@ describe('tokens de diseño', () => {
   });
 
   it('reserva partialFill para rellenos, porque no alcanza el contraste de texto en claro', () => {
-    expect(colors.light.partialFill).toBe('#C7861F');
-    expect(colors.dark.partialFill).toBe('#F0B24A');
-
     const { background, partialFill, verdict } = colors.light;
     expect(contrast(partialFill, background)).toBeLessThan(MIN_TEXT_CONTRAST);
     expect(contrast(verdict.partiallySupports.text, background)).toBeGreaterThan(MIN_TEXT_CONTRAST);
   });
+
+  it.each(['light', 'dark'] as const)(
+    'da a partialFill contraste de gráfico sobre el fondo y el panel en el tema %s',
+    (theme) => {
+      const { background, panel, partialFill } = colors[theme];
+
+      expect(contrast(partialFill, background)).toBeGreaterThanOrEqual(MIN_GRAPHIC_CONTRAST);
+      expect(contrast(partialFill, panel)).toBeGreaterThanOrEqual(MIN_GRAPHIC_CONTRAST);
+    },
+  );
 
   it('no usa partialFill como color de texto en los estilos compartidos', () => {
     const styles = ['base.css', 'button.css'].map((file) => readStyles(file)).join();
