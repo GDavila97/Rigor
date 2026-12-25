@@ -14,10 +14,14 @@ dev = [
     "ruff==0.17.8",
 ]
 
+[tool.alembic]
+script_location = "%(here)s/backend/migrations"
+file_template = "%%(rev)s_%%(slug)s"
+
 [tool.ruff]
 target-version = "py313"
 line-length = 100
-src = ["backend/src"]
+src = ["backend/src", "backend/tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "S", "C4", "SIM", "RUF", "PT", "PTH", "T20", "ERA", "ANN", "N"]
@@ -28,15 +32,19 @@ select = ["E", "F", "W", "I", "UP", "B", "S", "C4", "SIM", "RUF", "PT", "PTH", "
 [tool.mypy]
 strict = true
 files = ["backend", "ml"]
-mypy_path = ["backend/src"]
+mypy_path = ["backend/src", "backend/tests"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 
 [tool.pytest]
 testpaths = ["backend/tests", "ml/tests"]
+pythonpath = ["backend/tests"]
 addopts = ["-ra", "--import-mode=importlib"]
 strict = true
-markers = ["integration: necesita un PostgreSQL disponible (TEST_DATABASE_URL)"]
+markers = [
+    "integration: necesita un PostgreSQL disponible (TEST_DATABASE_URL)",
+    "pending_auth: exige protección en la API en cuanto exista autenticación",
+]
 
 [tool.coverage.run]
 source = ["rigor"]
