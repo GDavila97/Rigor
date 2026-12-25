@@ -20,7 +20,7 @@ En desarrollo, fase F0: repositorio y cimientos. Las funciones anteriores todav�
 |---|---|
 | App | React, TypeScript y Vite |
 | Sitio público | Next.js con exportación estática |
-| API y workers | Python, FastAPI y Pydantic |
+| API y workers | Python, FastAPI, Pydantic, SQLAlchemy, Alembic y Procrastinate |
 | Datos, vectores y cola de trabajos | PostgreSQL 16 y pgvector |
 | Extracción de PDF | GROBID |
 | Modelos (previsto) | PyTorch, Transformers y Ollama |
@@ -45,6 +45,7 @@ docs            Documentación
 | [Arquitectura](docs/architecture.md) | Componentes, pipeline, organización del código y versiones |
 | [Decisiones](docs/adr/README.md) | Registro de decisiones de arquitectura (ADR) |
 | [Privacidad](docs/privacy.md) | Qué datos salen del equipo y cuáles nunca |
+| [Modelo de datos](docs/data-model.md) | Entidades, relaciones, índices, roles y borrado |
 | [Glosario](docs/glossary.md) | Equivalencias entre los términos en español y el código |
 | [Revisión de fugas](docs/leak-checks.md) | Escaneo de secretos y datos personales |
 
@@ -78,6 +79,14 @@ docker compose --env-file .env -f infra/docker-compose.yml --profile dev up -d -
 Los perfiles `gpu` y `full` añaden GROBID. Los puertos se publican solo en `127.0.0.1`, salvo que se cambie `BIND_ADDRESS`.
 
 Iniciar la API en http://127.0.0.1:8000:
+Crear las tablas, o aplicar las migraciones pendientes después de actualizar el código:
+
+```bash
+uv run --env-file .env alembic upgrade head
+```
+
+Un volumen creado antes de que existieran los roles necesita ejecutar su script una vez. El [modelo de datos](docs/data-model.md#roles) explica cómo, y también cómo cambiar las contraseñas.
+
 
 ```bash
 uv run --env-file .env uvicorn rigor.api.main:create_app --factory --reload --reload-dir backend/src

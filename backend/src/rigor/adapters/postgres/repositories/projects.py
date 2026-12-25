@@ -1,0 +1,142 @@
+from uuid import UUID
+
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
+
+from rigor.adapters.postgres.tables.projects import (
+    DocumentVersionRow,
+    ProjectRow,
+    ReferenceFileRow,
+)
+from rigor.domain.projects import DocumentVersion, Project, ReferenceFile
+from rigor.domain.values import Sha256, StoragePath
+
+
+class PostgresProjectRepository:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def add(self, project: Project) -> None:
+        self._session.add(
+            ProjectRow(
+                id=project.id,
+                name=project.name,
+                description=project.description,
+                owner_id=project.owner_id,
+                status=project.status,
+                created_at=project.created_at,
+                updated_at=project.updated_at,
+            )
+        )
+        self._session.flush()
+
+    def get(self, project_id: UUID) -> Project | None:
+        row = self._session.get(ProjectRow, project_id)
+        return _to_project(row) if row else None
+
+    def lock(self, project_id: UUID) -> Project | None:
+        row = self._session.get(
+            ProjectRow, project_id, with_for_update=True, populate_existing=True
+        )
+        return _to_project(row) if row else None
+
+    def list_by_owner(self, owner_id: UUID) -> list[Project]:
+        rows = self._session.scalars(
+            select(ProjectRow)
+            .where(ProjectRow.owner_id == owner_id)
+            .order_by(ProjectRow.created_at.desc(), ProjectRow.id)
+        )
+        return [_to_project(row) for row in rows]
+
+    def delete(self, project_id: UUID) -> None:
+        self._session.execute(delete(ProjectRow).where(ProjectRow.id == project_id))
+
+
+class PostgresDocumentVersionRepository:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def add(self, version: DocumentVersion) -> None:
+        self._session.add(
+            DocumentVersionRow(
+                id=version.id,
+                project_id=version.project_id,
+                number=version.number,
+                file_name=version.file_name,
+                format=version.format,
+                sha256=version.sha256.value,
+                file_path=version.file_path.value,
+                analysis_level=version.analysis_level,
+                status=version.status,
+                created_at=version.created_at,
+            )
+        )
+        self._session.flush()
+
+    def get(self, version_id: UUID) -> DocumentVersion | None:
+        row = self._session.get(DocumentVersionRow, version_id)
+        if row is None:
+            return None
+        return DocumentVersion(
+            id=row.id,
+            project_id=row.project_id,
+            number=row.number,
+            file_name=row.file_name,
+            format=row.format,
+            sha256=Sha256(row.sha256),
+            file_path=StoragePath(row.file_path),
+            analysis_level=row.analysis_level,
+            status=row.status,
+            created_at=row.created_at,
+        )
+
+    def next_number(self, project_id: UUID) -> int:
+        last = self._session.scalar(
+            select(func.max(DocumentVersionRow.number)).where(
+                DocumentVersionRow.project_id == project_id
+            )
+        )
+        return (last or 0) + 1
+
+    def add_reference_file(self, file: ReferenceFile) -> None:
+        self._session.add(
+            ReferenceFileRow(
+                id=file.id,
+                document_version_id=file.document_version_id,
+                source=file.source,
+                file_path=file.file_path.value,
+                sha256=file.sha256.value,
+                created_at=file.created_at,
+            )
+        )
+        self._session.flush()
+
+    def list_reference_files(self, version_id: UUID) -> list[ReferenceFile]:
+        rows = self._session.scalars(
+            select(ReferenceFileRow)
+            .where(ReferenceFileRow.document_version_id == version_id)
+            .order_by(ReferenceFileRow.created_at, ReferenceFileRow.id)
+        )
+        return [
+            ReferenceFile(
+                id=row.id,
+                document_version_id=row.document_version_id,
+                source=row.source,
+                file_path=StoragePath(row.file_path),
+                sha256=Sha256(row.sha256),
+                created_at=row.created_at,
+            )
+            for row in rows
+        ]
+
+
+def _to_project(row: ProjectRow) -> Project:
+    return Project(
+        id=row.id,
+        name=row.name,
+        description=row.description,
+        owner_id=row.owner_id,
+        status=row.status,
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+    )

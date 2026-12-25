@@ -92,11 +92,12 @@ backend/src/rigor/
   adapters/           Implementaciones: postgres, grobid, crossref, zotero, ollama, torch...
   pipeline/           Etapas, puntos de control y cola
   api/                Rutas, esquemas y seguridad
-  workers/            Arranque de worker-cpu y worker-gpu
+  workers/            Tareas de la cola y arranque de worker-cpu y worker-gpu
+backend/migrations/   Migraciones de Alembic
 ml/                   training, evaluation, interpretability y datasets
 infra/                Docker Compose y roles de PostgreSQL
 scripts/              Herramientas del repositorio
-docs/                 Arquitectura, ADR y privacidad
+docs/                 Arquitectura, modelo de datos, ADR y privacidad
 ```
 
 La configuración (`config.py`), los logs (`logs.py`) y el monitoreo (`monitoring.py`) están en la raíz del paquete `rigor` porque los comparten la API y los workers.

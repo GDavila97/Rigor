@@ -32,3 +32,8 @@ Usar PostgreSQL 16 con pgvector, en Docker, para los datos relacionales, los vec
 - La imagen pasa de Debian Bookworm a Trixie. Solo importaría al reutilizar un volumen creado con la imagen anterior.
 
 Los cambios de IVFFlat no aplican, porque el índice elegido es HNSW.
+
+**2026-12-25, permisos y alcance del índice.** Comprobado al implementar el modelo de datos:
+
+- pgvector no se declara como extensión de confianza, así que solo un superusuario puede crearla. La crea el script de roles, y la migración usa `CREATE EXTENSION IF NOT EXISTS`.
+- HNSW es aproximado. En una prueba con vectores muy cercanos a un mismo punto pero alejados entre sí, buena parte de los pasajes quedó fuera del alcance del índice, incluso con recorridos iterativos. La calidad de la búsqueda debe medirse (recall@k) con datos reales.

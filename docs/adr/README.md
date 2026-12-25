@@ -19,3 +19,5 @@ Cada decisión relevante tiene su ADR. Si un cambio contradice uno, primero se p
 | [0013](0013-monitoreo-opcional.md) | Logs estructurados y Sentry opcional | Aceptada |
 | [0014](0014-hosts-permitidos-y-prueba-de-no-fuga.md) | Lista de hosts permitidos y prueba automática de no fuga | Aceptada |
 | [0015](0015-integracion-con-zotero.md) | Zotero: API local primero y Web API como respaldo | Aceptada |
+| [0016](0016-acceso-sincrono-a-la-base-de-datos.md) | Acceso síncrono a la base de datos | Aceptada |
+| [0017](0017-borrado-por-llaves-foraneas.md) | Borrado de un proyecto mediante llaves foráneas | Aceptada |
