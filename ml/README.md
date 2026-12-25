@@ -1,14 +1,12 @@
-# Rigor ML
+# ML de Rigor
 
-Training, evaluation and interpretability of the verification model. This is not a service: the
-scripts run on the GPU machine, and only the resulting weights are used by `backend/`.
+Entrenamiento, evaluación e interpretabilidad del modelo de verificación. No es un servicio: los scripts corren en un equipo con GPU, y `backend/` solo usa los pesos resultantes.
 
-| Folder | Contents |
+| Carpeta | Contenido |
 |---|---|
-| [`training/`](training/README.md) | Fine-tuning of the verification model |
-| [`evaluation/`](evaluation/README.md) | Metrics, baselines and reports |
-| [`interpretability/`](interpretability/README.md) | Hooks, logit lens and integrated gradients |
-| [`datasets/`](datasets/README.md) | Scripts that build the datasets |
+| [`training/`](training/README.md) | Ajuste del modelo de verificación |
+| [`evaluation/`](evaluation/README.md) | Métricas, líneas base y reportes |
+| [`interpretability/`](interpretability/README.md) | Hooks, lente de logits y gradientes integrados |
+| [`datasets/`](datasets/README.md) | Scripts que construyen los conjuntos de datos |
 
-Datasets and weights are never committed. These folders have no `__init__.py` on purpose: a local
-`datasets` package would shadow the Hugging Face library of the same name.
+Los conjuntos de datos y los pesos no se versionan. Estas carpetas no tienen `__init__.py` a propósito: un paquete local llamado `datasets` ocultaría la biblioteca de Hugging Face del mismo nombre.

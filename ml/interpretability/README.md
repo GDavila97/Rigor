@@ -1,5 +1,3 @@
-# Interpretability
+# Interpretabilidad
 
-Our own instrumentation of the cross-encoder: PyTorch hooks for attention and hidden states, a
-logit lens for the layer-by-layer decision, and integrated gradients. Captum is used only to
-validate the implementation.
+Instrumentación propia del cross-encoder: hooks de PyTorch para la atención y los estados ocultos, lente de logits para la decisión capa por capa y gradientes integrados. Captum se usa solo para validar la implementación.

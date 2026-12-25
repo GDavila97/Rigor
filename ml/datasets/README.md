@@ -1,5 +1,3 @@
-# Datasets
+# Conjuntos de datos
 
-Scripts that build the training and evaluation sets: the Spanish set annotated by hand, SciFact
-(claims and annotations under CC BY 4.0, abstracts under ODC-By 1.0) and the bank of test
-documents with known errors. The data itself is not versioned; only the scripts are.
+Scripts que construyen los conjuntos de entrenamiento y evaluación: el conjunto en español anotado a mano, SciFact (afirmaciones y anotaciones con licencia CC BY 4.0, resúmenes con ODC-By 1.0) y el banco de documentos de prueba con errores conocidos. Solo se versionan los scripts, no los datos.
