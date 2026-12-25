@@ -5,7 +5,7 @@
 
 ## Contexto
 
-La GPU de referencia es una RTX 4060 con 8 GB de VRAM. El modelo propio, los embeddings y el reordenador suman unos 2.5 GB. Un LLM de 4B ocupa cerca de 4 GB y uno de 8B, cerca de 6 GB.
+El equipo de referencia tiene una GPU NVIDIA con 8 GB de VRAM o más. El modelo propio, los embeddings y el reordenador suman unos 2.5 GB. Un LLM de 4B ocupa cerca de 4 GB y uno de 8B, cerca de 6 GB.
 
 ## Decisión
 
