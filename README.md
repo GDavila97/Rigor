@@ -12,7 +12,9 @@ Revisa tres cosas:
 
 ## Estado
 
-En desarrollo, fase F0: repositorio y cimientos. Las funciones anteriores todavía no están disponibles. Hoy existen la estructura del proyecto, una API mínima, una pantalla de inicio, un sitio de una página y los controles de calidad.
+En desarrollo, fase F1: backend base y modelo de datos. Las funciones anteriores todavía no están disponibles. Hoy existen el modelo de datos completo, el almacén de archivos, la cola de trabajos con sus dos workers, una API que crea y lista proyectos, una pantalla de inicio y un sitio de una página.
+
+La API todavía no tiene autenticación: no debe publicarse fuera del equipo.
 
 ## Stack
 
@@ -43,9 +45,9 @@ docs            Documentación
 | Documento | Contenido |
 |---|---|
 | [Arquitectura](docs/architecture.md) | Componentes, pipeline, organización del código y versiones |
+| [Modelo de datos](docs/data-model.md) | Entidades, relaciones, índices, roles y borrado |
 | [Decisiones](docs/adr/README.md) | Registro de decisiones de arquitectura (ADR) |
 | [Privacidad](docs/privacy.md) | Qué datos salen del equipo y cuáles nunca |
-| [Modelo de datos](docs/data-model.md) | Entidades, relaciones, índices, roles y borrado |
 | [Glosario](docs/glossary.md) | Equivalencias entre los términos en español y el código |
 | [Revisión de fugas](docs/leak-checks.md) | Escaneo de secretos y datos personales |
 
@@ -54,9 +56,9 @@ docs            Documentación
 - Node.js 26.15.1 y pnpm. pnpm cambia por sí mismo a la versión fijada.
 - [uv](https://docs.astral.sh/uv/) 0.13.7 o posterior, anterior a la 0.15. uv instala la versión de Python fijada.
 - Docker con Compose, para los servicios.
+- `psql`, solo para las pruebas de integración.
 - Para ejecutar los modelos, cuando estén disponibles: GPU NVIDIA con 8 GB de VRAM o más. El estado actual no necesita GPU.
 
-- `psql`, solo para las pruebas de integración.
 ## Desarrollo
 
 Todos los comandos se ejecutan desde la raíz del repositorio.
@@ -77,9 +79,6 @@ Levantar PostgreSQL. La primera vez crea también los roles, con las contraseña
 docker compose --env-file .env -f infra/docker-compose.yml --profile dev up -d --wait
 ```
 
-Los perfiles `gpu` y `full` añaden GROBID. Los puertos se publican solo en `127.0.0.1`, salvo que se cambie `BIND_ADDRESS`.
-
-Iniciar la API en http://127.0.0.1:8000:
 Crear las tablas, o aplicar las migraciones pendientes después de actualizar el código:
 
 ```bash
@@ -88,15 +87,16 @@ uv run --env-file .env alembic upgrade head
 
 Un volumen creado antes de que existieran los roles necesita ejecutar su script una vez. El [modelo de datos](docs/data-model.md#roles) explica cómo, y también cómo cambiar las contraseñas.
 
+Los perfiles `gpu` y `full` añaden GROBID. Los puertos se publican solo en `127.0.0.1`, salvo que se cambie `BIND_ADDRESS`.
+
+### Servicios
+
+Iniciar la API en http://127.0.0.1:8000, con su documentación interactiva en `/docs`:
 
 ```bash
 uv run --env-file .env uvicorn rigor.api.main:create_app --factory --reload --reload-dir backend/src
 ```
 
-Iniciar la app en http://127.0.0.1:5173 y el sitio en http://127.0.0.1:3000:
-
-```bash
-pnpm dev
 Iniciar los workers, cada uno en su terminal:
 
 ```bash
@@ -106,6 +106,10 @@ uv run --env-file .env python -m rigor.workers gpu
 
 Se detienen con Ctrl+C, después de terminar el trabajo en curso. El de GPU arranca sin GPU, porque todavía no carga modelos.
 
+Iniciar la app en http://127.0.0.1:5173 y el sitio en http://127.0.0.1:3000:
+
+```bash
+pnpm dev
 pnpm dev:site
 ```
 

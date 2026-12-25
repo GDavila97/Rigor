@@ -145,6 +145,42 @@ docs/                 Arquitectura, modelo de datos, ADR y privacidad
 
 La configuración (`config.py`), los logs (`logs.py`) y el monitoreo (`monitoring.py`) están en la raíz del paquete `rigor` porque los comparten la API y los workers.
 
+`bootstrap.py`, también en la raíz, es el único lugar que une los puertos con sus adaptadores.
+
+### Capas
+
+| Capa | Conoce | No conoce |
+|---|---|---|
+| `domain` | Solo Python | Todo lo demás |
+| `ports` | `domain` | Las tecnologías que hay detrás |
+| `application`, `pipeline` | `domain` y `ports` | FastAPI, SQLAlchemy, Procrastinate y el disco |
+| `adapters` | `domain`, `ports` y su tecnología | Los casos de uso |
+| `api`, `workers` | Los casos de uso y `bootstrap` | Las tablas y las consultas |
+
+### Cómo fluye una petición
+
+Por ejemplo, al crear un proyecto con `POST /projects`:
+
+1. `api` valida la forma de la petición y rechaza los campos que no reconoce.
+2. La ruta llama al caso de uso `CreateProject`.
+3. El caso de uso abre una **unidad de trabajo**: una transacción con acceso a los repositorios y a la cola.
+4. El dominio comprueba las reglas al construir la entidad.
+5. El repositorio la guarda y la transacción se confirma. Ante cualquier error, se deshace completa.
+6. `api` convierte el resultado, o el error, en la respuesta.
+
+Cada petición ejecuta un caso de uso, y cada caso de uso, una transacción. El acceso a la base es síncrono ([ADR-0016](adr/0016-acceso-sincrono-a-la-base-de-datos.md)).
+
+Los errores tienen siempre la misma forma, con el mensaje en español:
+
+```json
+{
+  "message": "La petición no es válida",
+  "fields": [{ "field": "title", "message": "es obligatorio" }]
+}
+```
+
+La respuesta nunca repite el valor recibido. Un error inesperado devuelve un mensaje genérico, y el registro guarda solo su tipo y dónde ocurrió.
+
 ### Convención de nombres
 
 - **En inglés:** los identificadores del código, es decir, clases, funciones, variables, tablas, columnas, valores de enumeraciones, archivos y rutas de la API.
@@ -180,11 +216,15 @@ Los colores de veredicto (`verdict`) cumplen el contraste AA para texto. `partia
 
 El detalle de qué datos salen del equipo está en [privacy.md](privacy.md).
 
+**Las rutas de proyectos todavía no exigen iniciar sesión.** Quien alcance el puerto de la API puede crear y listar proyectos, e indica el propietario en `owner_id`. Es provisional: la autenticación tomará el propietario de la sesión y quitará ese campo. Hasta entonces, la API no debe publicarse fuera del equipo. Una prueba marcada como `pending_auth` fallará si se añade la autenticación y alguna ruta queda sin proteger.
+
 Ya implementado:
 
 - **Configuración validada al arrancar.** La API no inicia si falta una variable obligatoria o si una clave es débil. El mensaje nombra la variable y nunca muestra su valor.
 - **Logs en JSON** con structlog, solo con identificadores.
 - **Sentry apagado por defecto** ([ADR-0013](adr/0013-monitoreo-opcional.md)). Con un DSN, solo envía el tipo de error y dónde ocurrió: sin mensajes, variables, cuerpos de petición, migas, logs ni métricas.
+- **Roles de base de datos con lo mínimo.** La app no puede cambiar el esquema, y el rol de solo lectura no ve cuentas, sesiones ni configuración ([modelo de datos](data-model.md#roles)).
+- **Archivos confinados** a la carpeta de datos, con nombres generados por la app.
 - **Puertos en 127.0.0.1.** Publicarlos en la red local exige cambiar `BIND_ADDRESS`. GROBID y Ollama no tienen autenticación, así que nunca deben quedar expuestos fuera de esa red.
 
 Previsto:
@@ -217,5 +257,3 @@ Verificadas el 25 de diciembre de 2026 en sus fuentes oficiales.
 La variante `full` de GROBID pesa cerca de 15 GB y conviene ejecutarla con GPU. Según su documentación, mejora entre 2 y 4 puntos de F1 en la lectura de referencias, y entre 2 y 5 al identificar el contexto de las citas. Las dos se compararán con documentos reales cuando se implemente la extracción.
 
 Las demás dependencias quedan fijadas en `uv.lock` y `pnpm-lock.yaml`. Las imágenes Docker y las acciones de GitHub se fijan además por su hash.
-- **Roles de base de datos con lo mínimo.** La app no puede cambiar el esquema, y el rol de solo lectura no ve cuentas, sesiones ni configuración ([modelo de datos](data-model.md#roles)).
-- **Archivos confinados** a la carpeta de datos, con nombres generados por la app.
