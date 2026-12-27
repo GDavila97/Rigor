@@ -21,3 +21,5 @@ Cada decisión relevante tiene su ADR. Si un cambio contradice uno, primero se p
 | [0015](0015-integracion-con-zotero.md) | Zotero: API local primero y Web API como respaldo | Aceptada |
 | [0016](0016-acceso-sincrono-a-la-base-de-datos.md) | Acceso síncrono a la base de datos | Aceptada |
 | [0017](0017-borrado-por-llaves-foraneas.md) | Borrado de un proyecto mediante llaves foráneas | Aceptada |
+| [0018](0018-codigo-de-configuracion.md) | Código de configuración para el primer administrador | Aceptada |
+| [0019](0019-proyectos-privados-tambien-para-el-administrador.md) | El administrador no ve proyectos ajenos | Aceptada |
