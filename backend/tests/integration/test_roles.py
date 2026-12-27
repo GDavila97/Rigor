@@ -16,7 +16,15 @@ from support.database import (
 pytestmark = pytest.mark.integration
 
 INSERT_SETTING = "INSERT INTO setting (key, value) VALUES ('theme', '\"dark\"')"
-RESTRICTED = {"user_account", "external_identity", "invitation", "session", "setting"}
+RESTRICTED = {
+    "user_account",
+    "external_identity",
+    "invitation",
+    "session",
+    "password_reset",
+    "login_throttle",
+    "setting",
+}
 
 
 def test_no_role_is_privileged(database: TestDatabase) -> None:

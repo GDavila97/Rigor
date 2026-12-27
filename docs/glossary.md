@@ -12,6 +12,8 @@ La base de datos usa los nombres tal como aparecen aquí. En Python, las clases 
 | identidad_externa | `external_identity` | Vínculo con una cuenta de Google o GitHub |
 | invitacion | `invitation` | Enlace de un solo uso para crear una cuenta |
 | sesion | `session` | Sesión iniciada |
+| restablecimiento_contrasena | `password_reset` | Enlace de un solo uso para elegir otra contraseña |
+| limite_acceso | `login_throttle` | Intentos fallidos de un correo y su bloqueo |
 | proveedor_oauth | `oauth_provider` | Proveedor de inicio de sesión externo |
 | proyecto | `project` | Agrupa las versiones de un mismo documento |
 | version_documento | `document_version` | Cada versión subida de un documento |
@@ -52,9 +54,9 @@ Campo `etiqueta` → `label`, en `verdict` y `combined_verdict`. Usan los mismos
 | contradice | `contradicts` |
 | sin_conclusion | `inconclusive` |
 
-## Campos de estado y enumeraciones
-
 La [guía de anotación](../ml/datasets/guia-anotacion.md) define cada una y usa los nombres en español.
+
+## Campos de estado y enumeraciones
 
 Los valores que no cambian entre idiomas aparecen iguales en las dos columnas.
 
@@ -66,6 +68,13 @@ Los valores que no cambian entre idiomas aparecen iguales en las dos columnas.
 | | miembro | `member` |
 | `external_identity`: proveedor → `provider` | google | `google` |
 | | github | `github` |
+| `user_account`: desactivada_en → `disabled_at` | fecha, o vacío si está activa | fecha |
+| `invitation`: estado, calculado | pendiente | `pending` |
+| | usada | `used` |
+| | revocada | `revoked` |
+| | vencida | `expired` |
+| `invitation`: revocada_en → `revoked_at` | fecha, o vacío | fecha |
+| `session`: ultima_actividad → `last_seen_at` | fecha | fecha |
 
 ### Proyectos y documentos
 

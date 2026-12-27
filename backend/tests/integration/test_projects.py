@@ -43,6 +43,8 @@ INDEPENDENT_TABLES = {
     "external_identity",
     "invitation",
     "session",
+    "password_reset",
+    "login_throttle",
     "external_cache",
     "model_version",
     "setting",
@@ -74,6 +76,7 @@ class Scenario:
     def create_version(self, project_id: UUID, file_name: str = "tesis.pdf") -> DocumentVersion:
         return CreateDocumentVersion(self.container.open_unit_of_work, self.container.storage)(
             project_id=project_id,
+            owner_id=self.user.id,
             file_name=file_name,
             document_format=DocumentFormat.PDF,
             analysis_level=AnalysisLevel.BASIC,
@@ -81,7 +84,9 @@ class Scenario:
         )
 
     def delete_project(self, project_id: UUID) -> None:
-        DeleteProject(self.container.open_unit_of_work, self.container.storage)(project_id)
+        DeleteProject(self.container.open_unit_of_work, self.container.storage)(
+            project_id, owner_id=self.user.id
+        )
 
     def attach(self, reference_id: UUID, content: bytes = b"fuente abierta") -> SourceText:
         return AttachOpenAccessSource(self.container.open_unit_of_work, self.container.storage)(
@@ -96,6 +101,7 @@ class Scenario:
     def enqueue(self, version_id: UUID) -> None:
         EnqueueAnalysisJob(self.container.open_unit_of_work)(
             document_version_id=version_id,
+            owner_id=self.user.id,
             job_type=JobType.VERIFICATION,
             task="file_check",
             queue=QueueName.CPU,
@@ -154,8 +160,8 @@ def test_deleting_a_project_keeps_the_others(scenario: Scenario) -> None:
     [remaining] = scenario.files()
     assert remaining.startswith(f"projects/{kept.id}/")
     with scenario.container.open_unit_of_work() as work:
-        assert work.projects.get(deleted.id) is None
-        assert work.projects.get(kept.id) == kept
+        assert work.projects.find_owned(deleted.id, scenario.user.id) is None
+        assert work.projects.find_owned(kept.id, scenario.user.id) == kept
 
 
 def test_deleting_a_project_withdraws_its_queued_jobs(scenario: Scenario) -> None:

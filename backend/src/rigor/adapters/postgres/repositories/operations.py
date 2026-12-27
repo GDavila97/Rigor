@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import cast
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -159,6 +159,9 @@ class PostgresSettingRepository:
     def get(self, key: str) -> Setting | None:
         row = self._session.get(SettingRow, key, populate_existing=True)
         return Setting(key=row.key, value=row.value) if row else None
+
+    def delete(self, key: str) -> None:
+        self._session.execute(delete(SettingRow).where(SettingRow.key == key))
 
 
 def _from_checkpoint(checkpoint: Checkpoint) -> JsonObject:

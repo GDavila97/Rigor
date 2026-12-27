@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import BinaryIO
 from uuid import UUID
 
@@ -11,9 +11,12 @@ from rigor.domain.projects import (
     Project,
     ProjectStatus,
 )
+from rigor.domain.validation import utc_now
 from rigor.ports.file_storage import FileExtension, FileStorage
 from rigor.ports.unit_of_work import UnitOfWorkFactory
 
+# El mismo mensaje si no existe o si es de otra persona: no revela cuál de las dos.
+PROJECT_NOT_FOUND = "No existe el proyecto"
 FORMAT_EXTENSIONS = {
     DocumentFormat.PDF: FileExtension.PDF,
     DocumentFormat.DOCX: FileExtension.DOCX,
@@ -28,8 +31,6 @@ class CreateProject:
     def __call__(self, *, name: str, description: str | None, owner_id: UUID) -> Project:
         project = Project(name=name, description=description, owner_id=owner_id)
         with self.open_unit_of_work() as work:
-            if work.users.get(owner_id) is None:
-                raise NotFoundError("No existe el usuario propietario")
             work.projects.add(project)
             work.commit()
         return project
@@ -45,6 +46,35 @@ class ListProjects:
 
 
 @dataclass(frozen=True, slots=True)
+class GetProject:
+    open_unit_of_work: UnitOfWorkFactory
+
+    def __call__(self, project_id: UUID, *, owner_id: UUID) -> Project:
+        with self.open_unit_of_work() as work:
+            project = work.projects.find_owned(project_id, owner_id)
+        if project is None:
+            raise NotFoundError(PROJECT_NOT_FOUND)
+        return project
+
+
+@dataclass(frozen=True, slots=True)
+class UpdateProject:
+    open_unit_of_work: UnitOfWorkFactory
+
+    def __call__(
+        self, project_id: UUID, *, owner_id: UUID, name: str, description: str | None
+    ) -> Project:
+        with self.open_unit_of_work() as work:
+            project = work.projects.lock_owned(project_id, owner_id)
+            if project is None or project.status is ProjectStatus.DELETING:
+                raise NotFoundError(PROJECT_NOT_FOUND)
+            updated = replace(project, name=name, description=description, updated_at=utc_now())
+            work.projects.update(updated)
+            work.commit()
+        return updated
+
+
+@dataclass(frozen=True, slots=True)
 class CreateDocumentVersion:
     open_unit_of_work: UnitOfWorkFactory
     storage: FileStorage
@@ -53,15 +83,16 @@ class CreateDocumentVersion:
         self,
         *,
         project_id: UUID,
+        owner_id: UUID,
         file_name: str,
         document_format: DocumentFormat,
         analysis_level: AnalysisLevel,
         content: BinaryIO,
     ) -> DocumentVersion:
         with self.open_unit_of_work() as work:
-            project = work.projects.lock(project_id)
+            project = work.projects.lock_owned(project_id, owner_id)
             if project is None or project.status is ProjectStatus.DELETING:
-                raise NotFoundError("No existe el proyecto")
+                raise NotFoundError(PROJECT_NOT_FOUND)
             stored = self.storage.save_project_file(
                 project_id, content, FORMAT_EXTENSIONS[document_format]
             )
@@ -90,10 +121,10 @@ class DeleteProject:
     open_unit_of_work: UnitOfWorkFactory
     storage: FileStorage
 
-    def __call__(self, project_id: UUID) -> None:
+    def __call__(self, project_id: UUID, *, owner_id: UUID) -> None:
         with self.open_unit_of_work() as work:
-            if work.projects.lock(project_id) is None:
-                raise NotFoundError("No existe el proyecto")
+            if work.projects.lock_owned(project_id, owner_id) is None:
+                raise NotFoundError(PROJECT_NOT_FOUND)
             for job in work.analysis_jobs.list_active_by_project(project_id):
                 if job.status is JobStatus.RUNNING:
                     raise ConflictError("El proyecto tiene un análisis en curso")

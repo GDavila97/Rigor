@@ -14,10 +14,16 @@ class EnqueueAnalysisJob:
     open_unit_of_work: UnitOfWorkFactory
 
     def __call__(
-        self, *, document_version_id: UUID, job_type: JobType, task: str, queue: QueueName
+        self,
+        *,
+        document_version_id: UUID,
+        owner_id: UUID,
+        job_type: JobType,
+        task: str,
+        queue: QueueName,
     ) -> AnalysisJob:
         with self.open_unit_of_work() as work:
-            if work.document_versions.get(document_version_id) is None:
+            if not work.document_versions.is_owned(document_version_id, owner_id):
                 raise NotFoundError("No existe la versión del documento")
             job = AnalysisJob(document_version_id=document_version_id, type=job_type)
             work.analysis_jobs.add(job)

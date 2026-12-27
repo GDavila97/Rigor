@@ -66,8 +66,8 @@ def test_an_email_belongs_to_one_account(container: Container, user: UserAccount
 def test_projects_and_documents(container: Container, full: FullProject) -> None:
     project, version = full.project, full.document_version
     with container.open_unit_of_work() as work:
-        assert work.projects.get(project.id) == project
-        assert work.projects.lock(project.id) == project
+        assert work.projects.find_owned(project.id, project.owner_id) == project
+        assert work.projects.lock_owned(project.id, project.owner_id) == project
         assert work.projects.list_by_owner(project.owner_id) == [project]
         assert work.document_versions.get(version.id) == version
         assert work.document_versions.next_number(project.id) == 2
@@ -109,8 +109,8 @@ def test_missing_records_are_none(container: Container) -> None:
     unknown = uuid4()
     with container.open_unit_of_work() as work:
         assert work.users.get(unknown) is None
-        assert work.projects.get(unknown) is None
-        assert work.projects.lock(unknown) is None
+        assert work.projects.find_owned(unknown, unknown) is None
+        assert work.projects.lock_owned(unknown, unknown) is None
         assert work.document_versions.get(unknown) is None
         assert work.references.get_resolution(unknown) is None
         assert work.source_texts.get(unknown) is None
@@ -212,7 +212,7 @@ def test_without_commit_nothing_is_saved(container: Container, user: UserAccount
         work.projects.add(project)
 
     with container.open_unit_of_work() as work:
-        assert work.projects.get(project.id) is None
+        assert work.projects.find_owned(project.id, project.owner_id) is None
 
 
 def test_a_used_model_cannot_be_deleted(

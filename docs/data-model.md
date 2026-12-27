@@ -6,7 +6,7 @@ La fuente de verdad son las migraciones de `backend/migrations`. Una prueba comp
 
 ## Convenciones
 
-- Los identificadores son UUID generados por la app. Las excepciones son `setting`, que usa su clave, y `citation_reference`, que usa las dos que relaciona.
+- Los identificadores son UUID generados por la app. Las excepciones son `setting`, que usa su clave; `login_throttle`, que usa un hash del correo, y `citation_reference`, que usa las dos que relaciona.
 - Las fechas y horas llevan zona horaria. `retraction_date` es una fecha de calendario, porque las fuentes la publican sin hora.
 - Los valores fijos son enumeraciones de PostgreSQL.
 - Los rangos y las combinaciones válidas se comprueban dos veces: en el dominio, con un mensaje claro, y en la base, con restricciones.
@@ -18,6 +18,8 @@ La fuente de verdad son las migraciones de `backend/migrations`. Una prueba comp
 | `public` | Datos de la app | Migración `0001` |
 | `eval` | Datos de evaluación, separados de los de uso | Migración `0001` |
 | `procrastinate` | Cola de trabajos | Migración `0002`, con una copia del esquema de la librería |
+
+La migración `0003` añade a `public` lo que necesita el acceso: `password_reset`, `login_throttle` y las columnas `user_account.disabled_at`, `invitation.revoked_at` y `session.last_seen_at`.
 
 ## Entidades y relaciones
 
@@ -65,18 +67,21 @@ erDiagram
     user_account ||--o{ external_identity : vincula
     user_account ||--o{ session : inicia
     user_account ||--o{ invitation : crea
+    user_account ||--o| password_reset : restablece
     eval_dataset ||--o{ eval_example : contiene
     eval_dataset ||--o{ eval_run : mide
     model_version ||--o{ eval_run : evalúa
 ```
 
-`external_cache`, `setting` y `test_document` no se relacionan con otras tablas.
+`external_cache`, `login_throttle`, `setting` y `test_document` no se relacionan con otras tablas.
 
 ## Reglas que garantiza la base
 
 | Tabla | Regla |
 |---|---|
 | `user_account` | El correo es único y se guarda en minúsculas |
+| `invitation` | Hay una abierta por correo como máximo, es decir, sin usar ni revocar |
+| `password_reset` | Hay uno por cuenta como máximo |
 | `document_version` | El número es único dentro del proyecto y empieza en 1 |
 | `reference_resolution` | Hay una por referencia; lleva proveedor si la referencia se encontró |
 | `source_text` | Solo las fuentes de acceso abierto pueden usar un `shared_file`; un PDF propio nunca se comparte |
@@ -85,6 +90,15 @@ erDiagram
 | `verdict` | Hay uno por afirmación y referencia; la seguridad va de 0 a 1 |
 | `user_review` | Tiene exactamente un objetivo; `target_type` se calcula a partir de él |
 | `analysis_job` | El progreso va de 0 a 100 |
+
+## Acceso
+
+- `session`, `invitation` y `password_reset` guardan el hash de su token, nunca el token.
+- El estado de una invitación (pendiente, usada, revocada o vencida) no se guarda: se deduce de `used_at`, `revoked_at` y `expires_at`.
+- `password_reset` se borra al usarlo. `login_throttle` no se relaciona con `user_account`, porque también cuenta los intentos con correos sin cuenta.
+- `setting` guarda el hash del código de configuración mientras no hay administrador.
+
+Las reglas de uso están en [cuentas y acceso](auth.md).
 
 ## Vectores
 
@@ -113,7 +127,7 @@ Las decisiones están en el [ADR-0017](adr/0017-borrado-por-llaves-foraneas.md).
 | Relación | Al borrar | Motivo |
 |---|---|---|
 | Toda la cadena de un proyecto | `CASCADE` | No debe quedar contenido |
-| Cuenta con sus identidades, sesiones, invitaciones y valoraciones | `CASCADE` | Son datos de esa persona |
+| Cuenta con sus identidades, sesiones, invitaciones, enlace de restablecimiento y valoraciones | `CASCADE` | Son datos de esa persona |
 | `project` hacia `user_account` | `RESTRICT` | Los proyectos tienen archivos: se borran antes, desde la app |
 | `source_text` hacia `shared_file` | `RESTRICT` | Impide borrar un archivo en uso |
 | `passage`, `verdict` y `eval_run` hacia `model_version` | `RESTRICT` | Un resultado siempre conserva el modelo que lo produjo |
@@ -131,7 +145,7 @@ Las decisiones están en el [ADR-0017](adr/0017-borrado-por-llaves-foraneas.md).
 | `rigor_app` | Leer y escribir datos | La API y los workers |
 | `rigor_readonly` | Leer datos | La exportación y la evaluación |
 
-Ninguno es superusuario ni puede crear roles o bases de datos. `rigor_readonly` no tiene acceso a la cola ni a `user_account`, `external_identity`, `invitation`, `session` y `setting`, porque guardan credenciales o configuración que la exportación no necesita. Cada migración que cree una tabla debe concederle la lectura de forma explícita. `rigor_app` recibe permisos sobre las tablas nuevas automáticamente.
+Ninguno es superusuario ni puede crear roles o bases de datos. `rigor_readonly` no tiene acceso a la cola ni a `user_account`, `external_identity`, `invitation`, `session`, `password_reset`, `login_throttle` y `setting`, porque guardan credenciales o configuración que la exportación no necesita. Cada migración que cree una tabla debe concederle la lectura de forma explícita. `rigor_app` recibe permisos sobre las tablas nuevas automáticamente.
 
 Los roles los crea `infra/postgres/init-roles.sh` con las contraseñas de las variables de entorno. Docker lo ejecuta solo al crear el volumen. El mismo script crea la extensión `vector`, porque pgvector no permite que lo haga un rol sin privilegios de superusuario; la migración comprueba que exista.
 
@@ -151,7 +165,7 @@ Se ejecutan aparte de la app, con el rol `rigor_migrations` y la conexión de `M
 uv run --env-file .env alembic upgrade head      # aplicar las pendientes
 uv run --env-file .env alembic downgrade -1      # deshacer la última
 uv run --env-file .env alembic check             # comparar los modelos con la base
-uv run --env-file .env alembic revision --autogenerate --rev-id 0003 -m "descripción"
+uv run --env-file .env alembic revision --autogenerate --rev-id 0004 -m "descripción"
 ```
 
 Deshacer una migración borra los datos de las tablas que elimina.

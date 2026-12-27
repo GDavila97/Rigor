@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import Select, delete, exists, func, select, update
 from sqlalchemy.orm import Session
 
 from rigor.adapters.postgres.tables.projects import (
@@ -30,15 +30,28 @@ class PostgresProjectRepository:
         )
         self._session.flush()
 
-    def get(self, project_id: UUID) -> Project | None:
-        row = self._session.get(ProjectRow, project_id)
+    def find_owned(self, project_id: UUID, owner_id: UUID) -> Project | None:
+        row = self._session.scalar(_owned(project_id, owner_id))
         return _to_project(row) if row else None
 
-    def lock(self, project_id: UUID) -> Project | None:
-        row = self._session.get(
-            ProjectRow, project_id, with_for_update=True, populate_existing=True
+    def lock_owned(self, project_id: UUID, owner_id: UUID) -> Project | None:
+        row = self._session.scalar(
+            _owned(project_id, owner_id).with_for_update(),
+            execution_options={"populate_existing": True},
         )
         return _to_project(row) if row else None
+
+    def update(self, project: Project) -> None:
+        self._session.execute(
+            update(ProjectRow)
+            .where(ProjectRow.id == project.id)
+            .values(
+                name=project.name,
+                description=project.description,
+                status=project.status,
+                updated_at=project.updated_at,
+            )
+        )
 
     def list_by_owner(self, owner_id: UUID) -> list[Project]:
         rows = self._session.scalars(
@@ -90,6 +103,15 @@ class PostgresDocumentVersionRepository:
             created_at=row.created_at,
         )
 
+    def is_owned(self, version_id: UUID, owner_id: UUID) -> bool:
+        owned = (
+            exists()
+            .where(DocumentVersionRow.id == version_id)
+            .where(DocumentVersionRow.project_id == ProjectRow.id)
+            .where(ProjectRow.owner_id == owner_id)
+        )
+        return bool(self._session.scalar(select(owned)))
+
     def next_number(self, project_id: UUID) -> int:
         last = self._session.scalar(
             select(func.max(DocumentVersionRow.number)).where(
@@ -128,6 +150,10 @@ class PostgresDocumentVersionRepository:
             )
             for row in rows
         ]
+
+
+def _owned(project_id: UUID, owner_id: UUID) -> Select[ProjectRow]:
+    return select(ProjectRow).where(ProjectRow.id == project_id, ProjectRow.owner_id == owner_id)
 
 
 def _to_project(row: ProjectRow) -> Project:

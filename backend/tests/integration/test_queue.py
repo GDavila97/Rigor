@@ -85,6 +85,7 @@ def version(container: Container, user: UserAccount) -> DocumentVersion:
     )
     return CreateDocumentVersion(container.open_unit_of_work, container.storage)(
         project_id=project.id,
+        owner_id=user.id,
         file_name="tesis.pdf",
         document_format=DocumentFormat.PDF,
         analysis_level=AnalysisLevel.BASIC,
@@ -95,8 +96,11 @@ def version(container: Container, user: UserAccount) -> DocumentVersion:
 def enqueue(
     container: Container, version: DocumentVersion, queue: QueueName = QueueName.CPU
 ) -> AnalysisJob:
+    with container.open_unit_of_work() as work:
+        [owner] = work.users.list_all()
     return EnqueueAnalysisJob(container.open_unit_of_work)(
         document_version_id=version.id,
+        owner_id=owner.id,
         job_type=JobType.VERIFICATION,
         task=FILE_CHECK_TASK,
         queue=queue,
@@ -232,7 +236,8 @@ def test_the_job_is_queued_only_if_the_transaction_commits(
 
     with pytest.raises(NotFoundError):
         EnqueueAnalysisJob(container.open_unit_of_work)(
-            document_version_id=uuid4(),
+            document_version_id=version.id,
+            owner_id=uuid4(),
             job_type=JobType.EXPORT,
             task=FILE_CHECK_TASK,
             queue=QueueName.CPU,

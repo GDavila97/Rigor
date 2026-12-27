@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from rigor.adapters.postgres.repositories.accounts import (
     PostgresInvitationRepository,
+    PostgresLoginThrottleRepository,
+    PostgresPasswordResetRepository,
     PostgresSessionRepository,
     PostgresUserRepository,
 )
@@ -37,7 +39,9 @@ from rigor.ports.repositories import (
     EvaluationRepository,
     ExternalCacheRepository,
     InvitationRepository,
+    LoginThrottleRepository,
     ModelVersionRepository,
+    PasswordResetRepository,
     ProjectRepository,
     ReferenceRepository,
     SessionRepository,
@@ -64,6 +68,8 @@ class PostgresUnitOfWork:
         self.users: UserRepository = PostgresUserRepository(session)
         self.invitations: InvitationRepository = PostgresInvitationRepository(session)
         self.sessions: SessionRepository = PostgresSessionRepository(session)
+        self.password_resets: PasswordResetRepository = PostgresPasswordResetRepository(session)
+        self.login_throttles: LoginThrottleRepository = PostgresLoginThrottleRepository(session)
         self.projects: ProjectRepository = PostgresProjectRepository(session)
         self.document_versions: DocumentVersionRepository = PostgresDocumentVersionRepository(
             session

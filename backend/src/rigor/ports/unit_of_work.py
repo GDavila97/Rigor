@@ -10,7 +10,9 @@ from rigor.ports.repositories import (
     EvaluationRepository,
     ExternalCacheRepository,
     InvitationRepository,
+    LoginThrottleRepository,
     ModelVersionRepository,
+    PasswordResetRepository,
     ProjectRepository,
     ReferenceRepository,
     SessionRepository,
@@ -29,6 +31,8 @@ class UnitOfWork(Protocol):
     users: UserRepository
     invitations: InvitationRepository
     sessions: SessionRepository
+    password_resets: PasswordResetRepository
+    login_throttles: LoginThrottleRepository
     projects: ProjectRepository
     document_versions: DocumentVersionRepository
     references: ReferenceRepository
