@@ -22,7 +22,8 @@ Otras conexiones existen solo si se activan:
 |---|---|
 | Clave gratuita de OpenAlex | La clave, junto con las consultas a OpenAlex |
 | Zotero por Web API | La clave de solo lectura, enviada a zotero.org para leer la biblioteca de su titular |
-| Entrada con Google o GitHub | Los datos del inicio de sesión con ese proveedor |
+| Entrada con Google o GitHub | La petición de inicio de sesión. El proveedor sabe quién entra y cuándo; devuelve su identificador, nombre y correo |
+| Envío de enlaces por correo (SMTP) | El correo de la persona y su enlace de un solo uso, a través del servidor configurado |
 | Reporte de errores con Sentry | El tipo de error y la parte del código donde ocurrió |
 | Acceso remoto con Cloudflare Tunnel | El tráfico entre el navegador y la instalación, que pasa por Cloudflare |
 
@@ -42,9 +43,23 @@ Rigor no envía nada de esto a servicios de inteligencia artificial, a fuentes b
 
 Desactiva toda consulta externa. El análisis usa entonces solo lo aportado: el documento, el archivo de referencias y los PDF.
 
+## Datos de las cuentas
+
+| Dato | Para qué | Cuándo se borra |
+|---|---|---|
+| Nombre, correo y rol | Identificar la cuenta | Con la cuenta |
+| Hash de la contraseña | Comprobarla sin guardarla | Con la cuenta, o al cambiarla |
+| Identificador en Google o GitHub | Reconocer a la persona. Sus tokens no se guardan | Con la cuenta |
+| IP y navegador de cada sesión | Que la persona reconozca sus sesiones | Al cerrarla. Las caducadas, cuando alguien vuelve a entrar con contraseña |
+| Correo de una invitación | Saber a quién se invitó | Con la cuenta de quien la creó |
+| Intentos fallidos | Frenar a quien prueba contraseñas. El correo se guarda como un hash con clave | Tras 24 horas sin intentos, con el siguiente inicio de sesión |
+
+Desactivar una cuenta no borra sus datos ni sus proyectos.
+
 ## Registros y errores
 
-- Los registros guardan identificadores, nunca texto de los documentos. De un error guardan su tipo y dónde ocurrió, no su mensaje, porque podría citar el contenido.
+- Los registros guardan identificadores, nunca texto de los documentos, correos, contraseñas ni enlaces. De un error guardan su tipo y dónde ocurrió, no su mensaje, porque podría citar el contenido.
+- El registro de peticiones incluye la dirección IP de la conexión y la ruta, sin sus parámetros.
 - Sentry está apagado por defecto y solo se activa con un DSN propio. Aun así, antes de enviar un error se eliminan el mensaje, las variables, los cuerpos de petición, las direcciones visitadas, los registros y las métricas. Pruebas automáticas lo comprueban en la API y en la web.
 
 ## Borrado

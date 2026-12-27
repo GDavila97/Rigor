@@ -12,7 +12,7 @@ Revisa tres cosas:
 
 ## Estado
 
-En desarrollo, fase F1: backend base y modelo de datos. Las funciones anteriores todavía no están disponibles. Hoy existen el modelo de datos completo, el almacén de archivos, la cola de trabajos con sus dos workers, una API que crea y lista proyectos, una pantalla de inicio y un sitio de una página.
+En desarrollo, fase F2: autenticación y seguridad. Las funciones anteriores todavía no están disponibles. Hoy existen:
 
 La API todavía no tiene autenticación: no debe publicarse fuera del equipo.
 
@@ -51,6 +51,8 @@ docs            Documentación
 | [Glosario](docs/glossary.md) | Equivalencias entre los términos en español y el código |
 | [Revisión de fugas](docs/leak-checks.md) | Escaneo de secretos y datos personales |
 
+| [Cuentas y acceso](docs/auth.md) | Primer arranque, invitaciones, sesiones, Google y GitHub, y restablecimiento |
+| [Seguridad](docs/security.md) | Amenazas, cómo se mitiga cada una y riesgos aceptados |
 ## Requisitos
 
 - Node.js 26.15.1 y pnpm. pnpm cambia por sí mismo a la versión fijada.
@@ -95,7 +97,7 @@ Los perfiles `gpu` y `full` añaden GROBID. Los puertos se publican solo en `127
 Iniciar la API en http://127.0.0.1:8000, con su documentación interactiva en `/docs`:
 
 ```bash
-uv run --env-file .env uvicorn rigor.api.main:create_app --factory --reload --reload-dir backend/src
+uv run --env-file .env python -m rigor.api --reload
 ```
 
 Iniciar los workers, cada uno en su terminal:

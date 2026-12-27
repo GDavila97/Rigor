@@ -4,14 +4,18 @@ from pathlib import Path
 
 import pytest
 from alembic import command
+from fastapi import FastAPI
 from psycopg import sql
 from pydantic import SecretStr
 
 from rigor.adapters.postgres.tables import Base
+from rigor.api.main import create_app
 from rigor.bootstrap import Container, build_container
 from rigor.config import Settings
-from rigor.domain.accounts import UserAccount
+from rigor.domain.accounts import UserAccount, UserRole
 from rigor.domain.operations import ModelVersion
+from support.accounts import Accounts
+from support.api import Browser, open_browser
 from support.database import APP_ROLE, MIGRATIONS_ROLE, TestDatabase, alembic_config
 from support.database import temporary_database as create_temporary_database
 from support.factories import make_model, make_user
@@ -85,3 +89,29 @@ def model(container: Container) -> ModelVersion:
         work.model_versions.add(model)
         work.commit()
     return model
+
+
+@pytest.fixture
+def app(settings: Settings) -> FastAPI:
+    return create_app(settings)
+
+
+@pytest.fixture
+def browser(app: FastAPI) -> Iterator[Browser]:
+    with open_browser(app) as browser:
+        yield browser
+
+
+@pytest.fixture
+def accounts(container: Container) -> Accounts:
+    return Accounts(container)
+
+
+@pytest.fixture
+def admin(accounts: Accounts) -> UserAccount:
+    return accounts.create("admin@example.org", UserRole.ADMIN)
+
+
+@pytest.fixture
+def member(accounts: Accounts) -> UserAccount:
+    return accounts.create("miembro@example.org", UserRole.MEMBER)

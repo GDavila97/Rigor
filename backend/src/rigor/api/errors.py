@@ -8,13 +8,27 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
-from rigor.domain.errors import ConflictError, DomainError, InvalidValueError, NotFoundError
+from rigor.api.headers import apply_security_headers
+from rigor.config import IPNetwork
+from rigor.domain.errors import (
+    ConflictError,
+    DomainError,
+    ForbiddenError,
+    InvalidCredentialsError,
+    InvalidValueError,
+    NotFoundError,
+    TooManyAttemptsError,
+    UnauthenticatedError,
+)
 
 logger = structlog.get_logger(__name__)
 
 DOMAIN_ERROR_STATUS = {
     NotFoundError: HTTPStatus.NOT_FOUND,
     ConflictError: HTTPStatus.CONFLICT,
+    ForbiddenError: HTTPStatus.FORBIDDEN,
+    InvalidCredentialsError: HTTPStatus.UNAUTHORIZED,
+    UnauthenticatedError: HTTPStatus.UNAUTHORIZED,
 }
 STATUS_MESSAGES = {
     HTTPStatus.NOT_FOUND: "No se encontró lo solicitado",
@@ -41,7 +55,7 @@ class ErrorResponse(BaseModel):
     fields: list[FieldError] = []
 
 
-def register_error_handlers(app: FastAPI) -> None:
+def register_error_handlers(app: FastAPI, trusted_proxies: Sequence[IPNetwork]) -> None:
     @app.exception_handler(RequestValidationError)
     async def handle_invalid_request(
         _request: Request, error: RequestValidationError
@@ -66,6 +80,13 @@ def register_error_handlers(app: FastAPI) -> None:
         status = DOMAIN_ERROR_STATUS.get(type(error), HTTPStatus.BAD_REQUEST)
         return _respond(status, str(error))
 
+    @app.exception_handler(TooManyAttemptsError)
+    async def handle_too_many_attempts(
+        _request: Request, error: TooManyAttemptsError
+    ) -> JSONResponse:
+        headers = {"Retry-After": str(error.retry_after_seconds)}
+        return _respond(HTTPStatus.TOO_MANY_REQUESTS, str(error), headers=headers)
+
     @app.exception_handler(HTTPException)
     async def handle_http_error(_request: Request, error: HTTPException) -> JSONResponse:
         status = HTTPStatus(error.status_code)
@@ -73,9 +94,12 @@ def register_error_handlers(app: FastAPI) -> None:
         return _respond(status, message, headers=error.headers)
 
     @app.exception_handler(Exception)
-    async def handle_unexpected_error(_request: Request, _error: Exception) -> JSONResponse:
+    async def handle_unexpected_error(request: Request, _error: Exception) -> JSONResponse:
         # El servidor registra el error aparte, sin su mensaje: ver `logs.describe_exception`.
-        return _respond(HTTPStatus.INTERNAL_SERVER_ERROR, "Ocurrió un error interno")
+        response = _respond(HTTPStatus.INTERNAL_SERVER_ERROR, "Ocurrió un error interno")
+        # Esta respuesta se envía fuera del middleware que añade las cabeceras.
+        apply_security_headers(response.headers, request, trusted_proxies)
+        return response
 
 
 def _field_name(location: Sequence[int | str]) -> str:

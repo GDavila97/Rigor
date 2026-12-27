@@ -1,55 +1,67 @@
-"""Las rutas de proyectos no tienen protección hasta que exista autenticación.
-
-Estas pruebas pasan mientras no la haya. En cuanto aparezca, exigen que toda ruta que no sea
-pública rechace a quien no haya iniciado sesión.
-"""
+"""Toda ruta es privada salvo las de esta lista, y toda petición que modifica datos lleva CSRF."""
 
 import re
-from importlib.util import find_spec
+from uuid import uuid4
 
 import pytest
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 from rigor.api.main import create_app
+from support.api import open_browser
 
-PUBLIC_PATHS = {"/health"}
-AUTHENTICATION_MODULES = ("rigor.api.auth", "rigor.api.security")
-AUTHENTICATION_PATH = re.compile(r"/(auth|login|sessions?|setup|invitations?)(/|$)")
+PUBLIC_OPERATIONS = {
+    "GET /health",
+    "GET /auth/options",
+    "GET /auth/csrf",
+    "POST /auth/setup",
+    "POST /auth/login",
+    "POST /auth/invitations/lookup",
+    "POST /auth/invitations/accept",
+    "POST /auth/password-reset",
+    "POST /auth/oauth/{provider}",
+    "GET /auth/oauth/{provider}/callback",
+}
 
 
-def has_authentication(app: FastAPI) -> bool:
-    return any(find_spec(module) for module in AUTHENTICATION_MODULES) or any(
-        AUTHENTICATION_PATH.search(path) for path in app.openapi()["paths"]
-    )
+@pytest.fixture
+def app(valid_environment: dict[str, str]) -> FastAPI:
+    return create_app()
 
 
-def unprotected_operations(app: FastAPI) -> list[str]:
-    client = TestClient(app, raise_server_exceptions=False)
-    return [
+def operations(app: FastAPI) -> set[str]:
+    return {
         f"{method.upper()} {path}"
-        for path, operations in app.openapi()["paths"].items()
-        if path not in PUBLIC_PATHS and not AUTHENTICATION_PATH.search(path)
-        for method in operations
-        if client.request(method, path).status_code != 401
-    ]
+        for path, methods in app.openapi()["paths"].items()
+        for method in methods
+    }
 
 
-@pytest.mark.pending_auth
-@pytest.mark.usefixtures("valid_environment")
-def test_every_private_route_is_protected_once_authentication_exists() -> None:
-    app = create_app()
+def statuses(app: FastAPI, names: set[str]) -> dict[str, int]:
+    result = {}
+    for name in names:
+        method, path = name.split()
+        path = path.replace("{provider}", "google")
+        with open_browser(app) as browser:
+            response = browser.client.request(method, re.sub(r"\{\w+\}", str(uuid4()), path))
+        result[name] = response.status_code
+    return result
 
-    if has_authentication(app):
-        assert unprotected_operations(app) == []
+
+def test_every_private_route_requires_a_session(app: FastAPI) -> None:
+    private = operations(app) - PUBLIC_OPERATIONS
+
+    assert {"POST /projects", "GET /admin/users", "POST /auth/logout"} <= private
+    assert set(statuses(app, private).values()) == {401}
 
 
-@pytest.mark.usefixtures("valid_environment")
-def test_the_check_would_detect_unprotected_routes() -> None:
-    app = create_app()
+def test_every_public_change_requires_the_csrf_token(app: FastAPI) -> None:
+    changes = {name for name in PUBLIC_OPERATIONS if name.startswith("POST")}
 
-    @app.post("/auth/login")
-    def login() -> None: ...
+    assert operations(app) >= PUBLIC_OPERATIONS
+    assert set(statuses(app, changes).values()) == {403}
 
-    assert has_authentication(app)
-    assert unprotected_operations(app) == ["POST /projects", "GET /projects"]
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+def test_the_api_does_not_publish_its_description(app: FastAPI, path: str) -> None:
+    with open_browser(app) as browser:
+        assert browser.get(path).status_code == 404

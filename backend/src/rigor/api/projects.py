@@ -1,26 +1,23 @@
 from datetime import datetime
 from http import HTTPStatus
-from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict
 
-from rigor.api.errors import ErrorResponse
-from rigor.application.projects import CreateProject, ListProjects
-from rigor.bootstrap import Container
+from rigor.api.dependencies import Context, CurrentAccess, reject_query_parameters
+from rigor.api.schemas import InputModel
+from rigor.application.projects import CreateProject, GetProject, ListProjects, UpdateProject
 from rigor.domain.projects import ProjectStatus
 
-router = APIRouter(prefix="/projects", tags=["projects"])
+router = APIRouter(
+    prefix="/projects", tags=["projects"], dependencies=[Depends(reject_query_parameters)]
+)
 
 
-class ProjectInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class ProjectInput(InputModel):
     name: str
     description: str | None = None
-    # Provisional: cuando haya sesiones, el propietario saldrá de la sesión y no de la petición.
-    owner_id: UUID
 
 
 class ProjectOutput(BaseModel):
@@ -29,33 +26,36 @@ class ProjectOutput(BaseModel):
     id: UUID
     name: str
     description: str | None
-    owner_id: UUID
     status: ProjectStatus
     created_at: datetime
     updated_at: datetime
 
 
-def get_container(request: Request) -> Container:
-    container: Container = request.app.state.container
-    return container
-
-
-ContainerDependency = Annotated[Container, Depends(get_container)]
-
-
-@router.post(
-    "",
-    status_code=HTTPStatus.CREATED,
-    responses={HTTPStatus.NOT_FOUND: {"model": ErrorResponse}},
-)
-def create_project(project: ProjectInput, container: ContainerDependency) -> ProjectOutput:
-    created = CreateProject(container.open_unit_of_work)(
-        name=project.name, description=project.description, owner_id=project.owner_id
+@router.post("", status_code=HTTPStatus.CREATED)
+def create_project(data: ProjectInput, access: CurrentAccess, context: Context) -> ProjectOutput:
+    project = CreateProject(context.container.open_unit_of_work)(
+        name=data.name, description=data.description, owner_id=access.user.id
     )
-    return ProjectOutput.model_validate(created)
+    return ProjectOutput.model_validate(project)
 
 
 @router.get("")
-def list_projects(owner_id: UUID, container: ContainerDependency) -> list[ProjectOutput]:
-    projects = ListProjects(container.open_unit_of_work)(owner_id=owner_id)
+def list_projects(access: CurrentAccess, context: Context) -> list[ProjectOutput]:
+    projects = ListProjects(context.container.open_unit_of_work)(owner_id=access.user.id)
     return [ProjectOutput.model_validate(project) for project in projects]
+
+
+@router.get("/{project_id}")
+def read_project(project_id: UUID, access: CurrentAccess, context: Context) -> ProjectOutput:
+    project = GetProject(context.container.open_unit_of_work)(project_id, owner_id=access.user.id)
+    return ProjectOutput.model_validate(project)
+
+
+@router.put("/{project_id}")
+def update_project(
+    project_id: UUID, data: ProjectInput, access: CurrentAccess, context: Context
+) -> ProjectOutput:
+    project = UpdateProject(context.container.open_unit_of_work)(
+        project_id, owner_id=access.user.id, name=data.name, description=data.description
+    )
+    return ProjectOutput.model_validate(project)

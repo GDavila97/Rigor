@@ -161,14 +161,15 @@ La configuración (`config.py`), los logs (`logs.py`) y el monitoreo (`monitorin
 
 Por ejemplo, al crear un proyecto con `POST /projects`:
 
-1. `api` valida la forma de la petición y rechaza los campos que no reconoce.
-2. La ruta llama al caso de uso `CreateProject`.
-3. El caso de uso abre una **unidad de trabajo**: una transacción con acceso a los repositorios y a la cola.
-4. El dominio comprueba las reglas al construir la entidad.
-5. El repositorio la guarda y la transacción se confirma. Ante cualquier error, se deshace completa.
-6. `api` convierte el resultado, o el error, en la respuesta.
+1. `api` identifica la sesión por su cookie y comprueba el token CSRF.
+2. Valida la forma de la petición y rechaza los campos que no reconoce.
+3. La ruta llama al caso de uso `CreateProject` con el propietario que indica la sesión.
+4. El caso de uso abre una **unidad de trabajo**: una transacción con acceso a los repositorios y a la cola.
+5. El dominio comprueba las reglas al construir la entidad.
+6. El repositorio la guarda y la transacción se confirma. Ante cualquier error, se deshace completa.
+7. `api` convierte el resultado, o el error, en la respuesta.
 
-Cada petición ejecuta un caso de uso, y cada caso de uso, una transacción. El acceso a la base es síncrono ([ADR-0016](adr/0016-acceso-sincrono-a-la-base-de-datos.md)).
+Cada petición ejecuta un caso de uso, y cada caso de uso, una transacción. La excepción es comprobar una contraseña: el intento se guarda antes, en su propia transacción, para que cuente aunque el resto falle. El acceso a la base es síncrono ([ADR-0016](adr/0016-acceso-sincrono-a-la-base-de-datos.md)).
 
 Los errores tienen siempre la misma forma, con el mensaje en español:
 
@@ -180,6 +181,15 @@ Los errores tienen siempre la misma forma, con el mensaje en español:
 ```
 
 La respuesta nunca repite el valor recibido. Un error inesperado devuelve un mensaje genérico, y el registro guarda solo su tipo y dónde ocurrió.
+| Código | Cuándo |
+|---|---|
+| 401 | No hay una sesión válida, o el correo o la contraseña no son correctos |
+| 403 | Falta el token CSRF, el rol no alcanza o el código de configuración no es válido |
+| 404 | No existe, o pertenece a otra persona |
+| 409 | Choca con el estado actual, como quitar al último administrador |
+| 422 | La petición no tiene la forma esperada o un valor no es válido |
+| 429 | Demasiados intentos; `Retry-After` indica los segundos de espera |
+
 
 ### Convención de nombres
 
@@ -214,14 +224,17 @@ Los colores de veredicto (`verdict`) cumplen el contraste AA para texto. `partia
 
 ## Seguridad y privacidad
 
-El detalle de qué datos salen del equipo está en [privacy.md](privacy.md).
-
-**Las rutas de proyectos todavía no exigen iniciar sesión.** Quien alcance el puerto de la API puede crear y listar proyectos, e indica el propietario en `owner_id`. Es provisional: la autenticación tomará el propietario de la sesión y quitará ese campo. Hasta entonces, la API no debe publicarse fuera del equipo. Una prueba marcada como `pending_auth` fallará si se añade la autenticación y alguna ruta queda sin proteger.
+Las amenazas y sus medidas están en [security.md](security.md); el uso de las cuentas, en [auth.md](auth.md), y los datos que salen del equipo, en [privacy.md](privacy.md).
 
 Ya implementado:
 
 - **Configuración validada al arrancar.** La API no inicia si falta una variable obligatoria o si una clave es débil. El mensaje nombra la variable y nunca muestra su valor.
-- **Logs en JSON** con structlog, solo con identificadores.
+- **Sesiones propias** con cookie httpOnly, `Secure` y `SameSite=Strict`, token CSRF y contraseñas con Argon2id ([ADR-0011](adr/0011-sesiones-propias.md)). Una prueba recorre todas las rutas y falla si alguna queda abierta sin estar en la lista de públicas.
+- **Proyectos privados.** Cada persona ve solo los suyos, también quien administra ([ADR-0019](adr/0019-proyectos-privados-tambien-para-el-administrador.md)).
+- **Límites** de peticiones por IP y bloqueo progresivo por cuenta tras intentos fallidos.
+- **Cabeceras** en todas las respuestas de la API: CSP que no permite nada, `Cache-Control: no-store` y HSTS cuando la conexión es HTTPS.
+- **Validación de archivos subidos**, como módulo: límite de tamaño, tipo real y protección contra ZIP bombs. Aún no hay ninguna ruta que reciba archivos.
+- **Logs en JSON** con structlog, sin contenido ni credenciales, y con los [eventos de seguridad](security.md#registro-de-eventos-de-seguridad). Docker Compose rota los de cada contenedor.
 - **Sentry apagado por defecto** ([ADR-0013](adr/0013-monitoreo-opcional.md)). Con un DSN, solo envía el tipo de error y dónde ocurrió: sin mensajes, variables, cuerpos de petición, migas, logs ni métricas.
 - **Roles de base de datos con lo mínimo.** La app no puede cambiar el esquema, y el rol de solo lectura no ve cuentas, sesiones ni configuración ([modelo de datos](data-model.md#roles)).
 - **Archivos confinados** a la carpeta de datos, con nombres generados por la app.
@@ -229,10 +242,8 @@ Ya implementado:
 
 Previsto:
 
-- **Sesiones** con cookie httpOnly, `Secure` y `SameSite=Strict`, token CSRF y contraseñas con Argon2id.
-- **Límites** de peticiones por IP y por cuenta, y bloqueo progresivo tras intentos fallidos.
-- **Cabeceras:** CSP estricta, HSTS y `Cache-Control: no-store` en el contenido del usuario.
-- **Archivos subidos:** límite de tamaño, verificación del tipo real, protección contra ZIP bombs y nombres generados por la app. El LaTeX se lee como texto y nunca se compila.
+- **Cabeceras de la app web**, con su propia CSP.
+- **Archivos LaTeX** leídos como texto, sin compilarlos nunca.
 - **Salida a Internet** limitada a una lista de hosts permitidos, comprobada con una prueba automática de no fuga ([ADR-0014](adr/0014-hosts-permitidos-y-prueba-de-no-fuga.md)).
 - **Borrado sin residuos** en base de datos, disco y cachés, con verificación posterior.
 
