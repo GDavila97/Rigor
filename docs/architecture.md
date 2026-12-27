@@ -134,7 +134,8 @@ backend/src/rigor/
   ports/              Interfaces hacia el exterior
   adapters/           Implementaciones: postgres, grobid, crossref, zotero, ollama, torch...
   pipeline/           Etapas, puntos de control y cola
-  api/                Rutas, esquemas y seguridad
+  api/                Rutas, esquemas y seguridad de las peticiones
+  cli/                Comandos de consola para las cuentas
   workers/            Tareas de la cola y arranque de worker-cpu y worker-gpu
 backend/migrations/   Migraciones de Alembic
 ml/                   training, evaluation, interpretability y datasets
@@ -143,7 +144,7 @@ scripts/              Herramientas del repositorio
 docs/                 Arquitectura, modelo de datos, ADR y privacidad
 ```
 
-La configuración (`config.py`), los logs (`logs.py`) y el monitoreo (`monitoring.py`) están en la raíz del paquete `rigor` porque los comparten la API y los workers.
+La configuración (`config.py`), los logs (`logs.py`) y el monitoreo (`monitoring.py`) están en la raíz del paquete `rigor` porque los comparten la API, los workers y la consola.
 
 `bootstrap.py`, también en la raíz, es el único lugar que une los puertos con sus adaptadores.
 
@@ -155,7 +156,7 @@ La configuración (`config.py`), los logs (`logs.py`) y el monitoreo (`monitorin
 | `ports` | `domain` | Las tecnologías que hay detrás |
 | `application`, `pipeline` | `domain` y `ports` | FastAPI, SQLAlchemy, Procrastinate y el disco |
 | `adapters` | `domain`, `ports` y su tecnología | Los casos de uso |
-| `api`, `workers` | Los casos de uso y `bootstrap` | Las tablas y las consultas |
+| `api`, `workers`, `cli` | Los casos de uso y `bootstrap` | Las tablas y las consultas |
 
 ### Cómo fluye una petición
 
@@ -180,7 +181,6 @@ Los errores tienen siempre la misma forma, con el mensaje en español:
 }
 ```
 
-La respuesta nunca repite el valor recibido. Un error inesperado devuelve un mensaje genérico, y el registro guarda solo su tipo y dónde ocurrió.
 | Código | Cuándo |
 |---|---|
 | 401 | No hay una sesión válida, o el correo o la contraseña no son correctos |
@@ -190,6 +190,7 @@ La respuesta nunca repite el valor recibido. Un error inesperado devuelve un men
 | 422 | La petición no tiene la forma esperada o un valor no es válido |
 | 429 | Demasiados intentos; `Retry-After` indica los segundos de espera |
 
+La respuesta nunca repite el valor recibido. Un error inesperado devuelve un mensaje genérico, y el registro guarda solo su tipo y dónde ocurrió.
 
 ### Convención de nombres
 
@@ -228,15 +229,15 @@ Las amenazas y sus medidas están en [security.md](security.md); el uso de las c
 
 Ya implementado:
 
-- **Configuración validada al arrancar.** La API no inicia si falta una variable obligatoria o si una clave es débil. El mensaje nombra la variable y nunca muestra su valor.
 - **Sesiones propias** con cookie httpOnly, `Secure` y `SameSite=Strict`, token CSRF y contraseñas con Argon2id ([ADR-0011](adr/0011-sesiones-propias.md)). Una prueba recorre todas las rutas y falla si alguna queda abierta sin estar en la lista de públicas.
 - **Proyectos privados.** Cada persona ve solo los suyos, también quien administra ([ADR-0019](adr/0019-proyectos-privados-tambien-para-el-administrador.md)).
 - **Límites** de peticiones por IP y bloqueo progresivo por cuenta tras intentos fallidos.
 - **Cabeceras** en todas las respuestas de la API: CSP que no permite nada, `Cache-Control: no-store` y HSTS cuando la conexión es HTTPS.
 - **Validación de archivos subidos**, como módulo: límite de tamaño, tipo real y protección contra ZIP bombs. Aún no hay ninguna ruta que reciba archivos.
+- **Configuración validada al arrancar.** La API no inicia si falta una variable obligatoria o si una clave es débil. El mensaje nombra la variable y nunca muestra su valor.
 - **Logs en JSON** con structlog, sin contenido ni credenciales, y con los [eventos de seguridad](security.md#registro-de-eventos-de-seguridad). Docker Compose rota los de cada contenedor.
 - **Sentry apagado por defecto** ([ADR-0013](adr/0013-monitoreo-opcional.md)). Con un DSN, solo envía el tipo de error y dónde ocurrió: sin mensajes, variables, cuerpos de petición, migas, logs ni métricas.
-- **Roles de base de datos con lo mínimo.** La app no puede cambiar el esquema, y el rol de solo lectura no ve cuentas, sesiones ni configuración ([modelo de datos](data-model.md#roles)).
+- **Roles de base de datos con lo mínimo.** La app no puede cambiar el esquema, y el rol de solo lectura no ve cuentas, sesiones, enlaces ni configuración ([modelo de datos](data-model.md#roles)).
 - **Archivos confinados** a la carpeta de datos, con nombres generados por la app.
 - **Puertos en 127.0.0.1.** Publicarlos en la red local exige cambiar `BIND_ADDRESS`. GROBID y Ollama no tienen autenticación, así que nunca deben quedar expuestos fuera de esa red.
 

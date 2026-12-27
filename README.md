@@ -14,7 +14,11 @@ Revisa tres cosas:
 
 En desarrollo, fase F2: autenticación y seguridad. Las funciones anteriores todavía no están disponibles. Hoy existen:
 
-La API todavía no tiene autenticación: no debe publicarse fuera del equipo.
+- el modelo de datos completo, el almacén de archivos y la cola de trabajos con sus dos workers,
+- una API con cuentas, sesiones, invitaciones y proyectos privados,
+- una pantalla de inicio y un sitio de una página.
+
+La app web todavía no tiene pantallas para entrar ni para administrar cuentas: por ahora se usan la API y la consola.
 
 ## Stack
 
@@ -47,16 +51,16 @@ docs            Documentación
 | [Arquitectura](docs/architecture.md) | Componentes, pipeline, organización del código y versiones |
 | [Modelo de datos](docs/data-model.md) | Entidades, relaciones, índices, roles y borrado |
 | [Decisiones](docs/adr/README.md) | Registro de decisiones de arquitectura (ADR) |
+| [Cuentas y acceso](docs/auth.md) | Primer arranque, invitaciones, sesiones, Google y GitHub, y restablecimiento |
+| [Seguridad](docs/security.md) | Amenazas, cómo se mitiga cada una y riesgos aceptados |
 | [Privacidad](docs/privacy.md) | Qué datos salen del equipo y cuáles nunca |
+| [Guía de anotación](ml/datasets/guia-anotacion.md) | Cómo se etiqueta el conjunto de evaluación en español |
 | [Glosario](docs/glossary.md) | Equivalencias entre los términos en español y el código |
 | [Revisión de fugas](docs/leak-checks.md) | Escaneo de secretos y datos personales |
 
-| [Cuentas y acceso](docs/auth.md) | Primer arranque, invitaciones, sesiones, Google y GitHub, y restablecimiento |
-| [Seguridad](docs/security.md) | Amenazas, cómo se mitiga cada una y riesgos aceptados |
 ## Requisitos
 
 - Node.js 26.15.1 y pnpm. pnpm cambia por sí mismo a la versión fijada.
-| [Guía de anotación](ml/datasets/guia-anotacion.md) | Cómo se etiqueta el conjunto de evaluación en español |
 - [uv](https://docs.astral.sh/uv/) 0.13.7 o posterior, anterior a la 0.15. uv instala la versión de Python fijada.
 - Docker con Compose, para los servicios.
 - `psql`, solo para las pruebas de integración.
@@ -92,9 +96,19 @@ Un volumen creado antes de que existieran los roles necesita ejecutar su script 
 
 Los perfiles `gpu` y `full` añaden GROBID. Los puertos se publican solo en `127.0.0.1`, salvo que se cambie `BIND_ADDRESS`.
 
+### Primer arranque
+
+Una instalación nueva no tiene cuentas. Crear el administrador, que pide la contraseña sin mostrarla:
+
+```bash
+uv run --env-file .env python -m rigor.cli create-admin --name "Nombre" --email persona@example.org
+```
+
+La API también permite crearlo, con un código de un solo uso que escribe en la consola al iniciar. Las demás personas entran con una invitación. Todo está en [cuentas y acceso](docs/auth.md), incluido cómo recuperar una contraseña.
+
 ### Servicios
 
-Iniciar la API en http://127.0.0.1:8000, con su documentación interactiva en `/docs`:
+Iniciar la API en http://127.0.0.1:8000. Necesita la base de datos en marcha y con las migraciones aplicadas:
 
 ```bash
 uv run --env-file .env python -m rigor.api --reload
@@ -148,14 +162,6 @@ La API no arranca si falta una variable obligatoria o si su valor es inseguro. [
 | `RIGOR_MIGRATIONS_PASSWORD`, `RIGOR_APP_PASSWORD`, `RIGOR_READONLY_PASSWORD` | Para Docker Compose | Contraseñas de los tres roles de la base |
 | `POSTGRES_USER`, `POSTGRES_DB` | No | Usuario y base de datos del contenedor |
 | `BIND_ADDRESS`, `POSTGRES_PORT`, `GROBID_PORT` | No | Dónde publican sus puertos los contenedores |
-| `GROBID_URL`, `OLLAMA_BASE_URL` | No | Direcciones de los servicios de extracción y del LLM |
-| `LOG_LEVEL` | No | Detalle de los registros |
-| `SENTRY_DSN`, `VITE_SENTRY_DSN` | No | Reporte de errores, apagado si están vacías |
-| `TEST_DATABASE_URL` | No | Servidor exclusivo para las pruebas de integración |
-
-## Licencia
-
-[Apache-2.0](LICENSE) © 2026 Gustavo de Ávila Herrera
 | `WEB_ORIGIN`, `API_PUBLIC_URL` | No | Direcciones públicas de la app web y de la API; por defecto, las de desarrollo |
 | `TRUSTED_PROXIES` | Detrás de un proxy | Proxies de los que se acepta la IP del visitante |
 | `AUTH_REQUESTS_PER_MINUTE` | No | Límite por dirección IP en las rutas de acceso |
@@ -164,3 +170,11 @@ La API no arranca si falta una variable obligatoria o si su valor es inseguro. [
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | No | Envío de los enlaces por correo |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | No | Acceso con Google |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | No | Acceso con GitHub |
+| `GROBID_URL`, `OLLAMA_BASE_URL` | No | Direcciones de los servicios de extracción y del LLM |
+| `LOG_LEVEL` | No | Detalle de los registros |
+| `SENTRY_DSN`, `VITE_SENTRY_DSN` | No | Reporte de errores, apagado si están vacías |
+| `TEST_DATABASE_URL` | No | Servidor exclusivo para las pruebas de integración |
+
+## Licencia
+
+[Apache-2.0](LICENSE) © 2026 Gustavo de Ávila Herrera
