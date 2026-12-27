@@ -107,7 +107,7 @@ sequenceDiagram
 
 ## Modelos
 
-Son candidatos: la elección final se hace con los datos de la evaluación.
+Son candidatos: la elección final se hace con los datos de la evaluación. El conjunto en español se anota con una [guía propia](../ml/datasets/guia-anotacion.md).
 
 | Uso | Candidato | Licencia |
 |---|---|---|

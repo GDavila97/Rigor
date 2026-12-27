@@ -54,6 +54,7 @@ docs            Documentación
 ## Requisitos
 
 - Node.js 26.15.1 y pnpm. pnpm cambia por sí mismo a la versión fijada.
+| [Guía de anotación](ml/datasets/guia-anotacion.md) | Cómo se etiqueta el conjunto de evaluación en español |
 - [uv](https://docs.astral.sh/uv/) 0.13.7 o posterior, anterior a la 0.15. uv instala la versión de Python fijada.
 - Docker con Compose, para los servicios.
 - `psql`, solo para las pruebas de integración.

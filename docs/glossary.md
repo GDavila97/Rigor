@@ -54,6 +54,8 @@ Campo `etiqueta` → `label`, en `verdict` y `combined_verdict`. Usan los mismos
 
 ## Campos de estado y enumeraciones
 
+La [guía de anotación](../ml/datasets/guia-anotacion.md) define cada una y usa los nombres en español.
+
 Los valores que no cambian entre idiomas aparecen iguales en las dos columnas.
 
 ### Usuarios y acceso
