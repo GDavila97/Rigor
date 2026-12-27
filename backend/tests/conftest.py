@@ -2,11 +2,15 @@ from pathlib import Path
 
 import pytest
 
+from rigor.config import Settings
+
 VALID_ENVIRONMENT = {
     "SECRET_KEY": "test-only-0123456789-abcdefghijklmnop",
     "DATABASE_URL": "postgresql://rigor:test-only-password@127.0.0.1:5432/rigor",
 }
-OPTIONAL_VARIABLES = ("GROBID_URL", "OLLAMA_BASE_URL", "LOG_LEVEL", "SENTRY_DSN")
+OPTIONAL_VARIABLES = tuple(
+    name.upper() for name in Settings.model_fields if name.upper() not in VALID_ENVIRONMENT
+)
 
 
 @pytest.fixture

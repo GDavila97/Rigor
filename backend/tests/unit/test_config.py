@@ -94,3 +94,67 @@ def test_migrations_use_their_own_connection(monkeypatch: pytest.MonkeyPatch) ->
     url = "postgresql://rigor_migrations:test-only-password@127.0.0.1:5432/rigor"
     monkeypatch.setenv("MIGRATIONS_DATABASE_URL", url)
     assert str(load_migration_settings().migrations_database_url) == url
+
+
+@pytest.mark.parametrize(
+    ("name", "value", "reason"),
+    [
+        ("WEB_ORIGIN", "http://rigor.example.org", "debe usar https"),
+        ("WEB_ORIGIN", "https://rigor.example.org/app", "solo esquema, servidor y puerto"),
+        ("WEB_ORIGIN", "*", "no es una URL válida"),
+        ("API_PUBLIC_URL", "http://192.0.2.1:8000", "debe usar https"),
+        ("API_PUBLIC_URL", "https://usuario:clave@example.org", "no admite credenciales"),
+        ("TRUSTED_PROXIES", "proxy.local", "lista de direcciones o redes"),
+        ("TRUSTED_PROXIES", "192.0.2.2, 0.0.0.0/0", "no puede incluir todas"),
+        ("SESSION_IDLE_HOURS", "0", "debe ser 1 o mayor"),
+        ("SESSION_MAX_DAYS", "muchos", "debe ser un número entero"),
+        ("SMTP_SECURITY", "none", "debe ser uno de estos valores"),
+    ],
+)
+def test_rejects_unsafe_access_settings(
+    monkeypatch: pytest.MonkeyPatch, name: str, value: str, reason: str
+) -> None:
+    monkeypatch.setenv(name, value)
+
+    with pytest.raises(ConfigurationError, match=f"{name}: .*{reason}"):
+        load_settings()
+
+
+def test_access_settings_have_safe_defaults() -> None:
+    settings = load_settings()
+
+    assert settings.web_origin == "http://127.0.0.1:5173"
+    assert settings.trusted_proxies == ()
+    assert (settings.mail, settings.google, settings.github) == (None, None, None)
+
+
+def test_reads_the_access_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("WEB_ORIGIN", "https://rigor.example.org/")
+    monkeypatch.setenv("API_PUBLIC_URL", "https://rigor.example.org/api/")
+    monkeypatch.setenv("TRUSTED_PROXIES", "192.0.2.2, 2001:db8::/64")
+    monkeypatch.setenv("GITHUB_CLIENT_ID", "cliente")
+    monkeypatch.setenv("GITHUB_CLIENT_SECRET", "secreto-de-prueba")
+    monkeypatch.setenv("SMTP_HOST", "smtp.example.org")
+    monkeypatch.setenv("SMTP_FROM", "rigor@example.org")
+
+    settings = load_settings()
+
+    assert settings.web_origin == "https://rigor.example.org"
+    assert settings.api_public_url == "https://rigor.example.org/api"
+    assert [str(network) for network in settings.trusted_proxies] == [
+        "192.0.2.2/32",
+        "2001:db8::/64",
+    ]
+    assert settings.github is not None
+    assert settings.mail is not None
+    assert "secreto-de-prueba" not in repr(settings)
+
+
+@pytest.mark.parametrize(
+    "name", ["GOOGLE_CLIENT_ID", "GITHUB_CLIENT_SECRET", "SMTP_HOST", "SMTP_USERNAME"]
+)
+def test_related_settings_go_together(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    monkeypatch.setenv(name, "valor")
+
+    with pytest.raises(ConfigurationError, match=f"{name}.*deben definirse juntas"):
+        load_settings()

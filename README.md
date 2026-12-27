@@ -138,7 +138,7 @@ La API no arranca si falta una variable obligatoria o si su valor es inseguro. [
 
 | Variable | Obligatoria | Para qué sirve |
 |---|---|---|
-| `SECRET_KEY` | Sí | Firma las sesiones; al menos 32 caracteres aleatorios |
+| `SECRET_KEY` | Sí | Firma los tokens CSRF y el acceso con Google y GitHub; al menos 32 caracteres aleatorios |
 | `DATABASE_URL` | Sí | Conexión de la app a PostgreSQL, con el rol `rigor_app` |
 | `DATA_DIR` | Sí | Carpeta de documentos y archivos temporales |
 | `MIGRATIONS_DATABASE_URL` | Para las migraciones | Conexión con el rol `rigor_migrations` |
@@ -154,3 +154,11 @@ La API no arranca si falta una variable obligatoria o si su valor es inseguro. [
 ## Licencia
 
 [Apache-2.0](LICENSE) © 2026 Gustavo de Ávila Herrera
+| `WEB_ORIGIN`, `API_PUBLIC_URL` | No | Direcciones públicas de la app web y de la API; por defecto, las de desarrollo |
+| `TRUSTED_PROXIES` | Detrás de un proxy | Proxies de los que se acepta la IP del visitante |
+| `AUTH_REQUESTS_PER_MINUTE` | No | Límite por dirección IP en las rutas de acceso |
+| `SESSION_IDLE_HOURS`, `SESSION_MAX_DAYS` | No | Caducidad de las sesiones |
+| `INVITATION_DAYS`, `PASSWORD_RESET_HOURS` | No | Vigencia de los enlaces |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | No | Envío de los enlaces por correo |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | No | Acceso con Google |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | No | Acceso con GitHub |
