@@ -5,6 +5,7 @@ from types import TracebackType
 
 import structlog
 
+SECURITY_LOGGER = "rigor.security"
 UVICORN_LOGGERS = ("uvicorn", "uvicorn.error", "uvicorn.access")
 
 
@@ -23,6 +24,15 @@ def describe_exception(
     if causes:
         event["exception"] = causes
     return event
+
+
+def hide_query(record: logging.LogRecord) -> bool:
+    """Quita los parámetros de la dirección: el regreso de Google o GitHub trae un código."""
+    if isinstance(record.args, tuple):
+        record.args = tuple(
+            value.partition("?")[0] if isinstance(value, str) else value for value in record.args
+        )
+    return True
 
 
 def _frames(trace: TracebackType | None) -> list[str]:
@@ -66,3 +76,7 @@ def configure_logging(level: str) -> None:
         logger = logging.getLogger(name)
         logger.handlers = []
         logger.propagate = True
+    access_logger = logging.getLogger("uvicorn.access")
+    access_logger.filters = [hide_query]
+    # Los eventos de seguridad se registran aunque LOG_LEVEL pida solo advertencias.
+    logging.getLogger(SECURITY_LOGGER).setLevel(logging.INFO)

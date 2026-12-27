@@ -5,6 +5,7 @@ from collections.abc import Iterator
 import pytest
 import structlog
 
+from rigor.application.access.events import SecurityEvent, record_event
 from rigor.logs import configure_logging
 
 
@@ -73,3 +74,26 @@ def test_an_exception_log_without_an_active_error_is_still_valid(
     structlog.get_logger("rigor.test").error("Sin error activo", exc_info=True)
 
     assert "exception" not in json.loads(capsys.readouterr().out)
+
+
+def test_access_records_omit_the_parameters(capsys: pytest.CaptureFixture[str]) -> None:
+    configure_logging("INFO")
+
+    logging.getLogger("uvicorn.access").info(
+        '%s - "%s %s HTTP/%s" %d', "127.0.0.1:5", "GET", "/callback?code=secreto", "1.1", 303
+    )
+    logging.getLogger("uvicorn.access").info("%(status)s", {"status": 303})
+
+    output = capsys.readouterr().out
+    assert "secreto" not in output
+    assert "GET /callback HTTP/1.1" in output
+
+
+def test_security_events_ignore_the_level(capsys: pytest.CaptureFixture[str]) -> None:
+    configure_logging("ERROR")
+
+    record_event(SecurityEvent.LOGIN_FAILED, None)
+
+    record = json.loads(capsys.readouterr().out)
+    assert (record["type"], record["user_id"]) == ("login_failed", None)
+    assert "timestamp" in record
