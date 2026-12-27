@@ -1,10 +1,18 @@
 name: rigor
 
+# Sin límite, los registros de un contenedor crecen hasta llenar el disco.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '5'
+
 services:
   postgres:
     image: pgvector/pgvector:1.0.0-pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
     profiles: [dev, gpu, full]
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-rigor}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
@@ -34,6 +42,7 @@ services:
     image: grobid/grobid:0.9.1-crf@sha256:223957791ac2bbe48609dcc58a689b16b60baeae13a8734ef440ae6bfb38f4cd
     profiles: [gpu, full]
     restart: unless-stopped
+    logging: *logging
     init: true
     # Si el lector de PDF falla, un volcado de memoria podría contener texto del documento.
     ulimits:
