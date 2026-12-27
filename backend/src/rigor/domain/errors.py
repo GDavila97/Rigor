@@ -19,3 +19,23 @@ class NotFoundError(DomainError):
 
 class ConflictError(DomainError):
     pass
+
+
+class ForbiddenError(DomainError):
+    pass
+
+
+class InvalidCredentialsError(DomainError):
+    def __init__(self) -> None:
+        super().__init__("El correo o la contraseña no son correctos")
+
+
+class TooManyAttemptsError(DomainError):
+    def __init__(self, retry_after_seconds: int) -> None:
+        super().__init__("Demasiados intentos. Intenta de nuevo más tarde")
+        self.retry_after_seconds = retry_after_seconds
+
+
+class UnauthenticatedError(DomainError):
+    def __init__(self) -> None:
+        super().__init__("Hace falta iniciar sesión")

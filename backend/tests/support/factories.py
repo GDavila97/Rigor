@@ -58,12 +58,12 @@ def unit_vector(axis: int) -> tuple[float, ...]:
     return tuple(1.0 if index == axis else 0.0 for index in range(DIMENSION))
 
 
-def make_user(email: str = "persona@example.org") -> UserAccount:
+def make_user(email: str = "persona@example.org", role: UserRole = UserRole.ADMIN) -> UserAccount:
     return UserAccount(
         name="Persona de Prueba",
         email=EmailAddress(email),
         password_hash="hash-de-prueba",
-        role=UserRole.ADMIN,
+        role=role,
         created_at=NOW,
         last_access_at=NOW,
     )
@@ -97,6 +97,7 @@ def make_session(user_id: UUID) -> Session:
         ip=IPv4Address("127.0.0.1"),
         user_agent="pytest",
         created_at=NOW,
+        last_seen_at=NOW,
     )
 
 
