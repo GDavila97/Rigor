@@ -64,7 +64,7 @@ Cada etapa es un trabajo de la cola, guarda un punto de control y se puede reanu
 |---|---|---|
 | 1 | Extraer citas, referencias y posiciones del documento | worker-cpu |
 | 2 | Importar el archivo del gestor o la biblioteca de Zotero y unir los datos | worker-cpu |
-| 3 | El usuario confirma o corrige lo detectado | web |
+| 3 | El usuario confirma o corrige lo detectado | api y web |
 | 4 | Resolver cada referencia en fuentes abiertas; detectar datos distintos y retracciones | worker-cpu |
 | 5 | Conseguir el texto: PDF propio o de Zotero, versión abierta legal o resumen | worker-cpu |
 | 6 | Trocear los textos en fragmentos con página y posición | worker-cpu |
@@ -76,7 +76,7 @@ Cada etapa es un trabajo de la cola, guarda un punto de control y se puede reanu
 | 12 | Redactar la explicación de lo ya decidido | worker-gpu (Ollama) |
 | 13 | Agregar veredictos por cita y resumen del documento | worker-cpu |
 
-El estado actual incluye la cola, los workers y una tarea de ejemplo, `file_check`, que comprueba que un documento guardado conserva su hash. Las etapas de la tabla se añaden sobre esa base.
+Está implementada la etapa 1, junto con la API para confirmar y corregir de la etapa 3. [Extracción del documento](extraction.md) describe qué se lee de cada formato, cómo se enlazan las citas y sus límites.
 
 Solo las etapas 4 y 5 salen a Internet, y solo con metadatos de las referencias. El modo sin conexión las salta.
 
@@ -103,7 +103,8 @@ sequenceDiagram
 - **Reintentos.** Un trabajo que falla se reintenta hasta tres veces, con esperas crecientes. Después queda como fallido.
 - **Workers detenidos de golpe.** Cada minuto, el worker de CPU devuelve a la cola los trabajos cuyo worker dejó de responder, también los de GPU.
 - **Una GPU, un trabajo.** Los trabajos de `gpu` comparten un candado: nunca corren dos a la vez, aunque haya más de un worker ([ADR-0009](adr/0009-un-solo-worker-gpu.md)). El de CPU atiende dos a la vez.
-- **Errores.** `analysis_job.error` guarda solo el tipo de error. El mensaje podría contener texto del documento.
+- **Errores.** `analysis_job.error` guarda solo un código o el tipo de error. El mensaje podría contener texto del documento.
+- **Fallos definitivos.** Un archivo dañado o sin texto no se reintenta: el trabajo falla en el primer intento.
 
 ## Modelos
 
@@ -129,10 +130,10 @@ apps/web/             SPA de la app, con Feature-Sliced Design
 apps/site/            Página pública
 packages/ui/          Tokens Editorial A, tipografías y componentes compartidos
 backend/src/rigor/
-  domain/             Entidades y reglas puras
+  domain/             Entidades y reglas puras, incluidas las de detección de citas
   application/        Casos de uso
   ports/              Interfaces hacia el exterior
-  adapters/           Implementaciones: postgres, grobid, crossref, zotero, ollama, torch...
+  adapters/           Implementaciones: postgres, documents, crossref, zotero, ollama, torch...
   pipeline/           Etapas, puntos de control y cola
   api/                Rutas, esquemas y seguridad de las peticiones
   cli/                Comandos de consola para las cuentas
@@ -187,8 +188,11 @@ Los errores tienen siempre la misma forma, con el mensaje en español:
 | 403 | Falta el token CSRF, el rol no alcanza o el código de configuración no es válido |
 | 404 | No existe, o pertenece a otra persona |
 | 409 | Choca con el estado actual, como quitar al último administrador |
+| 413 | La petición supera el tamaño permitido |
 | 422 | La petición no tiene la forma esperada o un valor no es válido |
 | 429 | Demasiados intentos; `Retry-After` indica los segundos de espera |
+
+La excepción es el 413 de una petición que declara su tamaño: se rechaza sin leerla y la respuesta es texto plano, sin el JSON.
 
 La respuesta nunca repite el valor recibido. Un error inesperado devuelve un mensaje genérico, y el registro guarda solo su tipo y dónde ocurrió.
 
@@ -204,7 +208,7 @@ La respuesta nunca repite el valor recibido. Un error inesperado devuelve un men
 
 `backend` (`rigor-backend`) y `ml` (`rigor-ml`) forman un workspace de uv, definido en el `pyproject.toml` de la raíz. Comparten un solo `uv.lock`, un solo `.venv` y la configuración de ruff, mypy y pytest. Todos los comandos se ejecutan desde la raíz con `uv run`.
 
-Los paquetes siguen separados: `rigor-backend` no depende de `rigor-ml`, y así las dependencias de entrenamiento no llegan a la API. Para instalar solo un miembro, sin herramientas de desarrollo, como necesitan las imágenes Docker:
+Los paquetes siguen separados. `rigor-ml` usa `rigor-backend` para medir los mismos lectores que ejecuta la app, pero nunca al revés, y así las dependencias de entrenamiento no llegan a la API. Para instalar solo un miembro, sin herramientas de desarrollo, como necesitan las imágenes Docker:
 
 ```bash
 uv sync --locked --no-dev --package rigor-backend
@@ -233,18 +237,18 @@ Ya implementado:
 - **Proyectos privados.** Cada persona ve solo los suyos, también quien administra ([ADR-0019](adr/0019-proyectos-privados-tambien-para-el-administrador.md)).
 - **Límites** de peticiones por IP y bloqueo progresivo por cuenta tras intentos fallidos.
 - **Cabeceras** en todas las respuestas de la API: CSP que no permite nada, `Cache-Control: no-store` y HSTS cuando la conexión es HTTPS.
-- **Validación de archivos subidos**, como módulo: límite de tamaño, tipo real y protección contra ZIP bombs. Aún no hay ninguna ruta que reciba archivos.
+- **Validación de archivos subidos**: límite de tamaño, tipo real y protección contra ZIP bombs. La recepción se corta al superar el límite, sin leer el resto.
+- **Lectura segura de documentos** ([garantías](extraction.md#garantías-de-seguridad)): el LaTeX nunca se compila, las macros y el contenido externo se ignoran, y el XML con entidades se rechaza.
 - **Configuración validada al arrancar.** La API no inicia si falta una variable obligatoria o si una clave es débil. El mensaje nombra la variable y nunca muestra su valor.
 - **Logs en JSON** con structlog, sin contenido ni credenciales, y con los [eventos de seguridad](security.md#registro-de-eventos-de-seguridad). Docker Compose rota los de cada contenedor.
 - **Sentry apagado por defecto** ([ADR-0013](adr/0013-monitoreo-opcional.md)). Con un DSN, solo envía el tipo de error y dónde ocurrió: sin mensajes, variables, cuerpos de petición, migas, logs ni métricas.
 - **Roles de base de datos con lo mínimo.** La app no puede cambiar el esquema, y el rol de solo lectura no ve cuentas, sesiones, enlaces ni configuración ([modelo de datos](data-model.md#roles)).
 - **Archivos confinados** a la carpeta de datos, con nombres generados por la app.
-- **Puertos en 127.0.0.1.** Publicarlos en la red local exige cambiar `BIND_ADDRESS`. GROBID y Ollama no tienen autenticación, así que nunca deben quedar expuestos fuera de esa red.
+- **Puertos en 127.0.0.1.** `BIND_ADDRESS` permite publicar PostgreSQL en la red local. GROBID no tiene autenticación y siempre se queda en el propio equipo.
 
 Previsto:
 
 - **Cabeceras de la app web**, con su propia CSP.
-- **Archivos LaTeX** leídos como texto, sin compilarlos nunca.
 - **Salida a Internet** limitada a una lista de hosts permitidos, comprobada con una prueba automática de no fuga ([ADR-0014](adr/0014-hosts-permitidos-y-prueba-de-no-fuga.md)).
 - **Borrado sin residuos** en base de datos, disco y cachés, con verificación posterior.
 
@@ -266,6 +270,15 @@ Verificadas el 25 de diciembre de 2026 en sus fuentes oficiales.
 | PostgreSQL y pgvector | 16 y 1.0.0 | `infra/docker-compose.yml` | Activa por defecto los recorridos iterativos de HNSW ([ADR-0001](adr/0001-postgresql-y-pgvector.md)) |
 | GROBID | 0.9.1, variante `crf` | `infra/docker-compose.yml` | Corre en CPU y pesa cerca de 500 MB |
 
-La variante `full` de GROBID pesa cerca de 15 GB y conviene ejecutarla con GPU. Según su documentación, mejora entre 2 y 4 puntos de F1 en la lectura de referencias, y entre 2 y 5 al identificar el contexto de las citas. Las dos se compararán con documentos reales cuando se implemente la extracción.
+La variante `full` de GROBID pesa cerca de 15 GB y conviene ejecutarla con GPU. Según su documentación, mejora entre 2 y 4 puntos de F1 en la lectura de referencias, y entre 2 y 5 al identificar el contexto de las citas. Falta comparar las dos con documentos reales.
 
 Las demás dependencias quedan fijadas en `uv.lock` y `pnpm-lock.yaml`. Las imágenes Docker y las acciones de GitHub se fijan además por su hash.
+
+### Licencias de la extracción
+
+| Componente | Licencia | Uso |
+|---|---|---|
+| GROBID | Apache 2.0 | Servicio aparte. Su imagen incluye pdfalto (GPL 2.0), que Rigor no enlaza ni redistribuye |
+| defusedxml | PSF 2.0 | Leer XML sin entidades |
+| python-multipart | Apache 2.0 | Recibir formularios con archivos |
+| Typst | Apache 2.0 | Solo en desarrollo: compone los PDF del banco de prueba |

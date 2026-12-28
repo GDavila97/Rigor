@@ -2,7 +2,7 @@
 
 **El texto del documento nunca sale del equipo donde se analiza.** Los modelos que lo leen corren en esa misma máquina.
 
-Rigor está en desarrollo. Este documento es el compromiso que cada función debe cumplir. Hoy el proyecto todavía no procesa documentos ni consulta fuentes externas.
+Rigor está en desarrollo. Este documento es el compromiso que cada función debe cumplir. Hoy el proyecto extrae las citas y referencias de un documento, y todavía no consulta fuentes externas.
 
 ## Qué sale del equipo
 
@@ -39,6 +39,12 @@ El último caso merece atención: al abrir Rigor a través del túnel, lo que se
 
 Rigor no envía nada de esto a servicios de inteligencia artificial, a fuentes bibliográficas ni a sistemas de monitoreo.
 
+## Lectura del documento
+
+La [extracción](extraction.md) ocurre en el propio equipo. Los PDF se envían a GROBID, que corre junto a la app: `GROBID_URL` solo admite direcciones locales o privadas, y sus consultas a servicios externos están desactivadas. GROBID recibe el archivo sin su nombre original y, con el Docker Compose incluido, solo lo guarda en memoria mientras lo lee.
+
+El texto extraído se guarda en la carpeta del proyecto, y las frases con citas y la bibliografía, en la base de datos.
+
 ## Modo sin conexión
 
 Desactiva toda consulta externa. El análisis usa entonces solo lo aportado: el documento, el archivo de referencias y los PDF.
@@ -58,7 +64,7 @@ Desactivar una cuenta no borra sus datos ni sus proyectos.
 
 ## Registros y errores
 
-- Los registros guardan identificadores, nunca texto de los documentos, correos, contraseñas ni enlaces. De un error guardan su tipo y dónde ocurrió, no su mensaje, porque podría citar el contenido.
+- Los registros guardan identificadores y cantidades, nunca texto de los documentos, correos, contraseñas ni enlaces. De un error guardan su tipo y dónde ocurrió, no su mensaje, porque podría citar el contenido.
 - El registro de peticiones incluye la dirección IP de la conexión y la ruta, sin sus parámetros.
 - Sentry está apagado por defecto y solo se activa con un DSN propio. Aun así, antes de enviar un error se eliminan el mensaje, las variables, los cuerpos de petición, las direcciones visitadas, los registros y las métricas. Pruebas automáticas lo comprueban en la API y en la web.
 

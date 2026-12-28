@@ -13,6 +13,7 @@ from starlette.middleware.cors import CORSMiddleware
 from rigor.api.access import router as access_router
 from rigor.api.account import router as account_router
 from rigor.api.admin import router as admin_router
+from rigor.api.corrections import router as corrections_router
 from rigor.api.dependencies import (
     CSRF_HEADER,
     ApiContext,
@@ -103,6 +104,7 @@ def _add_routes(app: FastAPI) -> None:
     app.include_router(account_router, dependencies=private)
     app.include_router(projects_router, dependencies=private)
     app.include_router(documents_router, dependencies=private)
+    app.include_router(corrections_router, dependencies=private)
     app.include_router(admin_router, dependencies=[*private, Depends(require_admin)])
 
 

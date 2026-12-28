@@ -67,14 +67,20 @@ La cookie de este trámite es `SameSite=Lax` y no `Strict`, porque el regreso ll
 
 ### Archivos subidos
 
-La validación existe como módulo (`application/uploads.py`). Todavía no hay una ruta que reciba archivos; la que se añada debe usarlo.
+Toda subida pasa por `application/uploads.py` antes de guardarse. La lectura posterior tiene sus propias [garantías](extraction.md#garantías-de-seguridad).
 
 | Amenaza | Medida |
 |---|---|
 | Un archivo que no es lo que dice | Se comprueba su contenido, no su extensión |
-| Archivos enormes | 50 MiB como máximo, y 10 MiB para LaTeX |
+| Archivos enormes | 50 MiB como máximo, y 10 MiB para un `.tex` o un `.bib`. La recepción se corta al superar el límite, y nada se recibe sin sesión |
+| Peticiones JSON enormes | 1 MiB como máximo |
 | ZIP bombs | Límites de archivos contenidos (2000), de tamaño descomprimido (300 MiB) y de compresión. Se cuenta lo que de verdad se descomprime, no lo que el archivo declara |
 | Rutas que escapan de la carpeta | Se rechazan `..`, rutas absolutas y enlaces simbólicos, y los nombres en disco los genera la app |
+| LaTeX que ejecuta órdenes o lee archivos del equipo | Se lee como texto, sin compilar. `\input` solo encuentra archivos del propio proyecto |
+| DOCX con macros o contenido externo | No se abren |
+| XML con entidades externas o expansivas | Se rechaza cualquier DTD |
+| Documentos hechos para ocupar el worker sin fin | Límites de longitud, de profundidad y de cantidad de citas |
+| Enviar el PDF a un servidor ajeno por error | `GROBID_URL` solo admite direcciones locales o privadas, y no se usan proxies del entorno |
 
 ### Respuestas y configuración
 
@@ -112,4 +118,4 @@ La API y los workers todavía se ejecutan fuera de Docker y escriben en la conso
 - **Límite por IP en memoria.** Se reinicia con la API y supone un solo proceso. A cambio, no guarda direcciones IP en la base.
 - **Acceso al equipo.** Quien controle el equipo puede leer la base y los archivos. Rigor no los cifra: conviene activar el cifrado del disco.
 - **Correo comprometido.** Quien controle el buzón de una persona invitada puede aceptar su invitación, y si Google o GitHub están activos, entrar en su cuenta.
-- **Servicios sin autenticación.** GROBID y Ollama no la tienen. Sus puertos se publican solo en el propio equipo, salvo que se cambie `BIND_ADDRESS`.
+- **Servicios sin autenticación.** GROBID y Ollama no la tienen. El puerto de GROBID se publica solo en el propio equipo. Si corre en otro, conviene llegar a él por un túnel SSH.
