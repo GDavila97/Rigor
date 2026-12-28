@@ -14,6 +14,8 @@ class FileExtension(StrEnum):
     DOCX = "docx"
     TEX = "tex"
     ZIP = "zip"
+    BIB = "bib"
+    JSON = "json"
 
 
 class UnsafePathError(Exception):
