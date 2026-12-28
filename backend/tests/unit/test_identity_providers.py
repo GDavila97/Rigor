@@ -58,7 +58,8 @@ def google(profile: object, status: int = 200) -> FakeProvider:
 
 
 def github(emails: object) -> FakeProvider:
-    return FakeProvider({"/user": {"id": 7, "name": None}, "/user/emails": emails})
+    profile = {"id": 7, "name": None, "email": "publico@example.org"}
+    return FakeProvider({"/user": profile, "/user/emails": emails})
 
 
 @pytest.mark.parametrize("definition", [GOOGLE, GITHUB])
@@ -102,7 +103,7 @@ def test_reads_the_google_identity() -> None:
     assert provider.requests[1].headers["authorization"] == "Bearer token-ajeno"
 
 
-def test_reads_the_primary_github_email() -> None:
+def test_reads_the_primary_github_email_and_not_the_public_one() -> None:
     identity = github(GITHUB_EMAILS).connect(GITHUB).identify("codigo", "verificador")
 
     assert identity.provider_user_id == "7"

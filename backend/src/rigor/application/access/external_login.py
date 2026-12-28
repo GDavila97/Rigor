@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
+from uuid import UUID
 
 from rigor.application.access.events import SecurityEvent, record_event
 from rigor.application.access.sessions import Client, OpenedSession, open_session
@@ -30,6 +31,13 @@ class ExternalLoginRejectedError(Exception):
 
 
 @dataclass(frozen=True, slots=True)
+class _Entry:
+    user: UserAccount
+    linked: bool = False
+    invitation_id: UUID | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class LogInWithProvider:
     """Entra quien ya tiene cuenta, o una invitación vigente, para su correo verificado."""
 
@@ -43,23 +51,33 @@ class LogInWithProvider:
         try:
             email = _verified_email(identity)
             with self.open_unit_of_work() as work:
-                user = (
+                entry = (
                     _find_linked(work, identity)
                     or _link_existing(work, identity, email, now)
                     or _create_from_invitation(work, identity, email, now)
                 )
                 # Una cuenta desactivada recibe la misma respuesta que una inexistente.
-                if user is None or not user.is_active:
+                if entry is None or not entry.user.is_active:
                     raise ExternalLoginRejectedError(RejectionReason.NOT_INVITED)
                 if previous_token is not None:
                     work.sessions.delete_by_token_hash(hash_token(previous_token))
-                opened = open_session(work, user, client, self.session_lifetime, now)
+                opened = open_session(work, entry.user, client, self.session_lifetime, now)
                 work.commit()
         except ExternalLoginRejectedError:
             record_event(SecurityEvent.EXTERNAL_LOGIN_REJECTED, None)
             raise
-        record_event(SecurityEvent.LOGIN_SUCCEEDED, opened.user.id)
+        _record_entry(entry)
         return opened
+
+
+def _record_entry(entry: _Entry) -> None:
+    """Se llama tras confirmar la transacción: el registro no debe afirmar lo que no se guardó."""
+    user_id = entry.user.id
+    if entry.invitation_id is not None:
+        record_event(SecurityEvent.INVITATION_USED, user_id, invitation_id=entry.invitation_id)
+    if entry.linked:
+        record_event(SecurityEvent.EXTERNAL_IDENTITY_LINKED, user_id)
+    record_event(SecurityEvent.LOGIN_SUCCEEDED, user_id)
 
 
 def _verified_email(identity: ProviderIdentity) -> EmailAddress:
@@ -71,14 +89,15 @@ def _verified_email(identity: ProviderIdentity) -> EmailAddress:
         raise ExternalLoginRejectedError(RejectionReason.UNVERIFIED_EMAIL) from None
 
 
-def _find_linked(work: UnitOfWork, identity: ProviderIdentity) -> UserAccount | None:
+def _find_linked(work: UnitOfWork, identity: ProviderIdentity) -> _Entry | None:
     linked = work.users.find_external_identity(identity.provider, identity.provider_user_id)
-    return work.users.lock(linked.user_id) if linked else None
+    user = work.users.lock(linked.user_id) if linked else None
+    return _Entry(user) if user else None
 
 
 def _link_existing(
     work: UnitOfWork, identity: ProviderIdentity, email: EmailAddress, now: datetime
-) -> UserAccount | None:
+) -> _Entry | None:
     found = work.users.find_by_email(email)
     if found is None:
         return None
@@ -91,12 +110,12 @@ def _link_existing(
     ):
         raise ExternalLoginRejectedError(RejectionReason.NOT_INVITED)
     _link(work, user, identity, now)
-    return user
+    return _Entry(user, linked=True)
 
 
 def _create_from_invitation(
     work: UnitOfWork, identity: ProviderIdentity, email: EmailAddress, now: datetime
-) -> UserAccount | None:
+) -> _Entry | None:
     invitation = work.invitations.lock_open_by_email(email)
     if invitation is None or invitation.status(now) is not InvitationStatus.PENDING:
         return None
@@ -105,8 +124,7 @@ def _create_from_invitation(
     work.users.add(user)
     work.invitations.update(invitation.use(now))
     _link(work, user, identity, now)
-    record_event(SecurityEvent.INVITATION_USED, user.id, invitation_id=invitation.id)
-    return user
+    return _Entry(user, linked=True, invitation_id=invitation.id)
 
 
 def _link(work: UnitOfWork, user: UserAccount, identity: ProviderIdentity, now: datetime) -> None:
@@ -119,4 +137,3 @@ def _link(work: UnitOfWork, user: UserAccount, identity: ProviderIdentity, now: 
             linked_at=now,
         )
     )
-    record_event(SecurityEvent.EXTERNAL_IDENTITY_LINKED, user.id)

@@ -1,3 +1,4 @@
+import json
 from collections.abc import Iterator
 from dataclasses import replace
 from urllib.parse import parse_qs, urlsplit
@@ -8,12 +9,14 @@ from httpx2 import Response
 from pydantic import SecretStr
 
 from rigor.adapters.oauth.providers import OAuthIdentityProvider
+from rigor.adapters.postgres.unit_of_work import PostgresUnitOfWork
 from rigor.api.cookies import OAUTH_COOKIE, SESSION_COOKIE
 from rigor.api.main import create_app
 from rigor.config import Settings
 from rigor.domain.accounts import ExternalProvider, UserAccount, UserRole
 from rigor.domain.validation import utc_now
 from rigor.domain.values import EmailAddress
+from rigor.logs import SECURITY_LOGGER
 from rigor.ports.identity_provider import IdentityProviderError, ProviderIdentity
 from support.accounts import Accounts, set_time
 from support.api import Browser, open_browser
@@ -57,13 +60,17 @@ def provider(monkeypatch: pytest.MonkeyPatch) -> FakeAnswers:
     return answers
 
 
-@pytest.fixture
-def google_app(settings: Settings) -> FastAPI:
+def create_google_app(settings: Settings) -> FastAPI:
     credentials = {
         "google_client_id": "cliente",
         "google_client_secret": SecretStr("secreto-de-prueba"),
     }
     return create_app(settings.model_copy(update=credentials))
+
+
+@pytest.fixture
+def google_app(settings: Settings) -> FastAPI:
+    return create_google_app(settings)
 
 
 @pytest.fixture
@@ -87,6 +94,16 @@ def log_in(visitor: Browser) -> str:
     location: str = response.headers["location"]
     assert response.status_code == 303
     return location.removeprefix("http://127.0.0.1:5173")
+
+
+def count_links(database: TestDatabase) -> int:
+    with database.connect(APP_ROLE) as connection:
+        return len(connection.execute("SELECT id FROM external_identity").fetchall())
+
+
+def event_types(capsys: pytest.CaptureFixture[str]) -> list[str]:
+    records = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    return [record["type"] for record in records if record["logger"] == SECURITY_LOGGER]
 
 
 def add_invitation(accounts: Accounts, admin: UserAccount, email: str = GUEST) -> None:
@@ -187,6 +204,57 @@ def test_links_an_existing_account(
     }
 
 
+def test_an_unverified_email_does_not_link_an_existing_account(
+    visitor: Browser, provider: FakeAnswers, accounts: Accounts, database: TestDatabase
+) -> None:
+    accounts.create(GUEST)
+    provider.identity = replace(IDENTITY, email_verified=False)
+
+    assert log_in(visitor) == "/login?error=unverified_email"
+    assert count_links(database) == 0
+
+
+def test_linking_is_a_security_event(
+    provider: FakeAnswers,
+    accounts: Accounts,
+    settings: Settings,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    accounts.create(GUEST)
+    with open_browser(create_google_app(settings)) as visitor:
+        log_in(visitor)
+        assert event_types(capsys) == ["external_identity_linked", "login_succeeded"]
+        log_in(visitor)
+        assert event_types(capsys) == ["login_succeeded"]
+
+
+@pytest.mark.parametrize("invited", [True, False])
+def test_what_is_not_saved_is_not_recorded(
+    provider: FakeAnswers,
+    accounts: Accounts,
+    admin: UserAccount,
+    settings: Settings,
+    database: TestDatabase,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    invited: bool,
+) -> None:
+    if invited:
+        add_invitation(accounts, admin)
+    else:
+        accounts.create(GUEST)
+
+    def fail(_: PostgresUnitOfWork) -> None:
+        raise ConnectionError
+
+    monkeypatch.setattr(PostgresUnitOfWork, "commit", fail)
+    with open_browser(create_google_app(settings)) as visitor:
+        assert finish(visitor, state=begin(visitor), code="codigo").status_code == 500
+
+    assert event_types(capsys) == []
+    assert count_links(database) == 0
+
+
 def test_another_provider_account_with_the_same_email_is_rejected(
     visitor: Browser, provider: FakeAnswers, accounts: Accounts
 ) -> None:
@@ -203,6 +271,7 @@ def test_a_disabled_account_cannot_enter(
     accounts.create(GUEST)
     set_time(database, "user_account", "disabled_at", utc_now())
     assert log_in(visitor) == "/login?error=not_invited"
+    assert count_links(database) == 0
 
     with database.connect(APP_ROLE) as connection:
         connection.execute("UPDATE user_account SET disabled_at = NULL")
