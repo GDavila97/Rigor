@@ -40,15 +40,25 @@ services:
 
   grobid:
     image: grobid/grobid:0.9.1-crf@sha256:223957791ac2bbe48609dcc58a689b16b60baeae13a8734ef440ae6bfb38f4cd
-    profiles: [gpu, full]
+    profiles: [pdf, gpu, full]
     restart: unless-stopped
     logging: *logging
     init: true
     # Si el lector de PDF falla, un volcado de memoria podría contener texto del documento.
     ulimits:
       core: 0
+    # GROBID guarda aquí cada PDF mientras lo lee: en memoria no deja rastro en el disco.
+    tmpfs:
+      - /opt/grobid/grobid-home/tmp
+    # Sin BIND_ADDRESS: no tiene autenticación y solo lo usa worker-cpu.
     ports:
-      - '${BIND_ADDRESS:-127.0.0.1}:${GROBID_PORT:-8070}:8070'
+      - '127.0.0.1:${GROBID_PORT:-8070}:8070'
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', '--silent', 'http://127.0.0.1:8070/api/isalive']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
 
 volumes:
   postgres-data:

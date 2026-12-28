@@ -2,7 +2,7 @@ import os
 from dataclasses import dataclass
 from datetime import timedelta
 from enum import StrEnum
-from ipaddress import IPv4Network, IPv6Network, ip_network
+from ipaddress import IPv4Network, IPv6Network, ip_address, ip_network
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
@@ -29,6 +29,7 @@ REQUIRED_TOGETHER = (
     ("smtp_username", "smtp_password"),
 )
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "[::1]"})
+PRIVATE_SUFFIXES = (".internal", ".local", ".localhost")
 
 type IPNetwork = IPv4Network | IPv6Network
 
@@ -89,6 +90,19 @@ def _require_origin(value: str) -> str:
     return value
 
 
+def _require_private_host(value: HttpUrl) -> HttpUrl:
+    """GROBID recibe el PDF completo: solo se admite un servidor propio."""
+    host = (value.host or "").strip("[]")
+    try:
+        is_private = not ip_address(host).is_global
+    except ValueError:
+        # Un nombre sin puntos es de la red de Docker o del archivo hosts.
+        is_private = "." not in host or host.endswith(PRIVATE_SUFFIXES)
+    if not is_private:
+        raise ValueError("debe apuntar a este equipo o a una red privada")
+    return value
+
+
 def _split_networks(value: object) -> object:
     if not isinstance(value, str):
         return value
@@ -140,7 +154,10 @@ class Settings(EnvironmentSettings):
     secret_key: Annotated[SecretStr, AfterValidator(_require_strong_secret)]
     database_url: DatabaseUrl
     data_dir: Annotated[Path, AfterValidator(_require_writable_directory)]
-    grobid_url: HttpUrl = HttpUrl("http://127.0.0.1:8070")
+    grobid_url: Annotated[HttpUrl, AfterValidator(_require_private_host)] = HttpUrl(
+        "http://127.0.0.1:8070"
+    )
+    grobid_timeout_seconds: int = Field(default=300, ge=1)
     ollama_base_url: HttpUrl = HttpUrl("http://127.0.0.1:11434")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     sentry_dsn: SecretStr | None = None

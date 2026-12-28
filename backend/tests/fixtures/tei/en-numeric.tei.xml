@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+	<teiHeader xml:lang="en">
+		<fileDesc>
+			<titleStmt>
+				<title level="a" type="main">Notes on reproducible research practices</title>
+			</titleStmt>
+			<publicationStmt>
+				<publisher/>
+				<availability status="unknown"><licence/></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<biblStruct status="extracted">
+					<analytic>
+						<author>
+							<persName><forename type="first">Sample</forename><surname>Author</surname></persName>
+						</author>
+						<title level="a" type="main">Notes on reproducible research practices</title>
+					</analytic>
+					<monogr>
+						<imprint>
+							<date/>
+						</imprint>
+					</monogr>
+					<idno type="MD5">F71B1EF0021D4A75133B20A438CD2ACD</idno>
+				</biblStruct>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc>
+			<appInfo>
+				<application version="0.9.1" ident="GROBID" when="2026-12-28T01:47+0000">
+					<desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+					<label type="revision">0.9.1</label>
+					<label type="parameters">startPage=-1, endPage=-1, consolidateCitations=0, consolidateHeader=0, consolidateFunders=0, includeRawAffiliations=false, includeRawCitations=true, includeRawCopyrights=false, generateTeiIds=false, generateTeiCoordinates=[ref, biblStruct, p, head, note], flavor=null, debugLabelingCollector=disabled</label>
+					<ref target="https://github.com/kermitt2/grobid"/>
+				</application>
+			</appInfo>
+		</encodingDesc>
+		<profileDesc>
+			<abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p coords="1,70.87,157.74,453.54,9.94;1,70.87,172.13,185.18,9.94">This sample document groups published work on reproducible research by topic: costs, reporting and openness. It reports no results of its own.</p></div>
+			</abstract>
+		</profileDesc>
+	</teiHeader>
+	<facsimile>
+		<surface n="1" ulx="0.0" uly="0.0" lrx="595.2756" lry="841.8898"/>
+		<surface n="2" ulx="0.0" uly="0.0" lrx="595.2756" lry="841.8898"/>
+	</facsimile>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head coords="1,70.87,204.01,89.03,13.72">Introduction</head><p coords="1,70.87,229.34,453.54,9.94;1,70.87,243.73,453.54,9.94;1,70.87,258.12,80.28,9.94;1,196.21,258.12,273.73,9.94;1,494.78,258.12,4.42,9.94">Reproducibility has been discussed from several angles over the last two decades. An early and widely read essay opens by saying that "There is increasing concern that most current published research findings are false" <ref type="bibr" coords="1,153.89,258.12,42.31,9.94">[1, p. 696]</ref>. Later work examined costs, reporting and sharing practices <ref type="bibr" coords="1,472.69,258.12,8.84,9.94" target="#b1">[2]</ref><ref type="bibr" coords="1,481.52,258.12,4.42,9.94" target="#b2">[3]</ref><ref type="bibr" coords="1,481.52,258.12,4.42,9.94" target="#b3">[4]</ref><ref type="bibr" coords="1,485.94,258.12,8.84,9.94" target="#b4">[5]</ref>.</p><p coords="1,70.87,277.46,453.54,9.94;1,70.87,291.84,317.69,9.94">This text is an invented example and reports no results of its own. It only groups published work by topic, so that every sentence with a citation can be traced to its source.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head coords="1,70.87,323.72,137.75,13.72">Costs and reporting</head><p coords="1,70.87,349.05,343.32,9.94;1,429.12,349.05,95.29,9.94;1,70.87,363.44,453.54,9.94;1,92.96,377.83,79.68,9.94;1,186.91,377.83,274.75,9.94">The economic side of the problem has been studied for preclinical research <ref type="bibr" coords="1,417.60,349.05,11.53,9.94" target="#b1">[2]</ref>. Reporting practices have been reviewed in specific fields, including neuroimaging, brain stimulation and animal research <ref type="bibr" coords="1,70.87,377.83,8.84,9.94" target="#b3">[4]</ref><ref type="bibr" coords="1,79.70,377.83,4.42,9.94" target="#b4">[5]</ref><ref type="bibr" coords="1,84.12,377.83,8.84,9.94" target="#b5">[6]</ref>. In Wallach et al. <ref type="bibr" coords="1,175.39,377.83,11.53,9.94" target="#b2">[3]</ref>, the authors describe how often articles share data and code.</p><p coords="1,70.87,397.17,453.54,9.94;1,70.87,411.56,92.59,9.94;1,208.91,411.56,315.50,9.94;1,70.87,425.94,44.35,9.94">Guidance differs between fields, but some advice is common: register the plan, share the data and describe the analysis <ref type="bibr" coords="1,166.02,411.56,11.45,9.94" target="#b0">[1,</ref><ref type="bibr" coords="1,180.04,411.56,4.67,9.94" target="#b2">[3]</ref><ref type="bibr" coords="1,184.70,411.56,4.67,9.94" target="#b3">[4]</ref><ref type="bibr" coords="1,189.37,411.56,9.34,9.94" target="#b4">[5]</ref><ref type="bibr" coords="1,201.28,411.56,7.63,9.94" target="#b7">8]</ref>. The range of values used in the examples below is [0, 1], which is not a citation.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head coords="1,70.87,457.82,67.48,13.72">Openness</head><p coords="1,70.87,483.16,244.50,9.94;1,332.92,483.16,193.42,9.94;1,70.87,497.54,269.08,9.94;1,353.96,497.54,170.45,9.94;1,70.87,511.93,163.65,9.94;1,259.10,511.93,3.82,9.94">Institutions have also described their own policies <ref type="bibr" coords="1,321.40,483.16,11.53,9.94" target="#b6">[7]</ref>. The principles for findable, accessible, interoperable and reusable data are often used as a reference <ref type="bibr" coords="1,342.44,497.54,11.53,9.94" target="#b7">[8]</ref>. Whether open access articles receive more citations is a separate question <ref type="bibr" coords="1,237.26,511.93,11.45,9.94" target="#b7">[8,</ref><ref type="bibr" coords="1,251.46,511.93,7.63,9.94" target="#b8">9]</ref>.</p></div>		</body>
+		<back>
+			<div type="references">
+
+				<listBibl>
+
+<biblStruct coords="1,86.60,569.14,439.74,9.94;1,87.37,583.53,182.12,9.94" status="extracted" xml:id="b0">
+	<analytic>
+		<title level="a" type="main">Why Most Published Research Findings Are False</title>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">P A</forename><surname>Ioannidis</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pmed.0020124</idno>
+	</analytic>
+	<monogr>
+		<title level="j">PLoS Medicine</title>
+		<imprint>
+			<biblScope unit="volume">2</biblScope>
+			<biblScope unit="issue">8</biblScope>
+			<date type="published" when="2005">2005</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">J. P. A. Ioannidis, &quot;Why Most Published Research Findings Are False, &quot; PLoS Medicine, vol. 2, no. 8, 2005, doi: 10.1371/journal.pmed.0020124.</note>
+</biblStruct>
+
+<biblStruct coords="1,86.57,602.87,437.84,9.94;1,87.37,617.26,352.84,9.94" status="extracted" xml:id="b1">
+	<analytic>
+		<title level="a" type="main">The Economics of Reproducibility in Preclinical Research</title>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">P</forename><surname>Freedman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><forename type="middle">M</forename><surname>Cockburn</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><forename type="middle">S</forename><surname>Simcoe</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pbio.1002165</idno>
+	</analytic>
+	<monogr>
+		<title level="j">PLOS Biology</title>
+		<imprint>
+			<biblScope unit="volume">13</biblScope>
+			<biblScope unit="issue">6</biblScope>
+			<date type="published" when="2015">2015</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">L. P. Freedman, I. M. Cockburn and T. S. Simcoe, &quot;The Economics of Reproducibility in Preclinical Research, &quot; PLOS Biology, vol. 13, no. 6, 2015, doi: 10.1371/journal.pbio.1002165.</note>
+</biblStruct>
+
+<biblStruct coords="1,86.82,636.59,439.52,9.94;1,87.37,650.98,438.98,9.94;1,87.37,665.37,151.07,9.94" status="extracted" xml:id="b2">
+	<analytic>
+		<title level="a" type="main">Reproducible research practices, transparency, and open access data in the biomedical literature</title>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">D</forename><surname>Wallach</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><forename type="middle">W</forename><surname>Boyack</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">P A</forename><surname>Ioannidis</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pbio.2006930</idno>
+	</analytic>
+	<monogr>
+		<title level="j">PLOS Biology</title>
+		<imprint>
+			<biblScope unit="volume">16</biblScope>
+			<biblScope unit="issue">11</biblScope>
+			<date type="published" when="2015">2015-2017. 2018</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">J. D. Wallach, K. W. Boyack and J. P. A. Ioannidis, &quot;Reproducible research practices, transparency, and open access data in the biomedical literature, 2015-2017, &quot; PLOS Biology, vol. 16, no. 11, 2018, doi: 10.1371/journal.pbio.2006930.</note>
+</biblStruct>
+
+<biblStruct coords="1,89.20,684.71,435.20,9.94;1,87.37,699.10,437.04,9.94;1,87.37,713.48,94.97,9.94" status="extracted" xml:id="b3">
+	<analytic>
+		<title level="a" type="main">A Practical Guide for Improving Transparency and Reproducibility in Neuroimaging Research</title>
+		<author>
+			<persName><forename type="first">K</forename><forename type="middle">J</forename><surname>Gorgolewski</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><forename type="middle">A</forename><surname>Poldrack</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pbio.1002506</idno>
+	</analytic>
+	<monogr>
+		<title level="j">PLOS Biology</title>
+		<imprint>
+			<biblScope unit="volume">14</biblScope>
+			<biblScope unit="issue">7</biblScope>
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">K. J. Gorgolewski and R. A. Poldrack, &quot;A Practical Guide for Improving Transparency and Reproducibility in Neuroimaging Research, &quot; PLOS Biology, vol. 14, no. 7, 2016, doi: 10.1371/ journal.pbio.1002506.</note>
+</biblStruct>
+
+<biblStruct coords="1,90.80,732.82,433.61,9.94;1,87.37,747.21,437.04,9.94;1,87.37,761.60,97.53,9.94" status="extracted" xml:id="b4">
+	<analytic>
+		<title level="a" type="main">Questionable science and reproducibility in electrical brain stimulation research</title>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">E</forename><surname>Héroux</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">K</forename><surname>Loo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">L</forename><surname>Taylor</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">C</forename><surname>Gandevia</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pone.0175635</idno>
+	</analytic>
+	<monogr>
+		<title level="j">PLOS ONE</title>
+		<imprint>
+			<biblScope unit="volume">12</biblScope>
+			<biblScope unit="issue">4</biblScope>
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">M. E. Héroux, C. K. Loo, J. L. Taylor and S. C. Gandevia, &quot;Questionable science and reproducibility in electrical brain stimulation research, &quot; PLOS ONE, vol. 12, no. 4, 2017, doi: 10.1371/ journal.pone.0175635.</note>
+</biblStruct>
+
+<biblStruct coords="2,87.83,70.87,436.58,9.94;2,87.37,85.25,437.04,9.94;2,87.37,99.64,97.53,9.94" status="extracted" xml:id="b5">
+	<analytic>
+		<title level="a" type="main">Pain and Laboratory Animals: Publication Practices for Better Data Reproducibility and Better Animal Welfare</title>
+		<author>
+			<persName><forename type="first">L</forename><surname>Carbone</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Austin</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pone.0155001</idno>
+	</analytic>
+	<monogr>
+		<title level="j">PLOS ONE</title>
+		<imprint>
+			<biblScope unit="volume">11</biblScope>
+			<biblScope unit="issue">5</biblScope>
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">L. Carbone and J. Austin, &quot;Pain and Laboratory Animals: Publication Practices for Better Data Reproducibility and Better Animal Welfare, &quot; PLOS ONE, vol. 11, no. 5, 2016, doi: 10.1371/ journal.pone.0155001.</note>
+</biblStruct>
+
+<biblStruct coords="2,87.10,118.98,437.31,9.94;2,87.37,133.37,309.76,9.94" status="extracted" xml:id="b6">
+	<analytic>
+		<title level="a" type="main">Accelerating Translational Research through Open Science: The Neuro Experiment</title>
+		<author>
+			<persName><forename type="first">E</forename><forename type="middle">R</forename><surname>Gold</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pbio.2001259</idno>
+	</analytic>
+	<monogr>
+		<title level="j">PLOS Biology</title>
+		<imprint>
+			<biblScope unit="volume">14</biblScope>
+			<biblScope unit="issue">12</biblScope>
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">E. R. Gold, &quot;Accelerating Translational Research through Open Science: The Neuro Experiment, &quot; PLOS Biology, vol. 14, no. 12, 2016, doi: 10.1371/journal.pbio.2001259.</note>
+</biblStruct>
+
+<biblStruct coords="2,86.35,152.71,438.06,9.94;2,87.37,167.09,438.98,9.94;2,87.37,181.48,143.07,9.94" status="extracted" xml:id="b7">
+	<analytic>
+		<title level="a" type="main">The FAIR Guiding Principles for scientific data management and stewardship</title>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">D</forename><surname>Wilkinson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Dumontier</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><forename type="middle">J</forename><surname>Aalbersberg</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Appleton</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Axton</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Baak</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/sdata.2016.18</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Scientific Data</title>
+		<imprint>
+			<biblScope unit="volume">3</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">M. D. Wilkinson, M. Dumontier, I. J. Aalbersberg, G. Appleton, M. Axton, A. Baak et al., &quot;The FAIR Guiding Principles for scientific data management and stewardship, &quot; Scientific Data, vol. 3, no. 1, 2016, doi: 10.1038/sdata.2016.18.</note>
+</biblStruct>
+
+<biblStruct coords="2,86.94,200.82,437.47,9.94;2,87.37,215.21,438.98,9.94;2,87.37,229.60,221.51,9.94" status="extracted" xml:id="b8">
+	<analytic>
+		<title level="a" type="main">Is the open access citation advantage real? A systematic review of the citation of open access and subscription-based articles</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Langham-Putrow</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Bakker</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Riegelman</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pone.0253129</idno>
+	</analytic>
+	<monogr>
+		<title level="j">PLOS ONE</title>
+		<imprint>
+			<biblScope unit="volume">16</biblScope>
+			<biblScope unit="issue">6</biblScope>
+			<biblScope unit="page">2021</biblScope>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">A. Langham-Putrow, C. Bakker and A. Riegelman, &quot;Is the open access citation advantage real? A systematic review of the citation of open access and subscription-based articles, &quot; PLOS ONE, vol. 16, no. 6, 2021, doi: 10.1371/journal.pone.0253129.</note>
+</biblStruct>
+
+				</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

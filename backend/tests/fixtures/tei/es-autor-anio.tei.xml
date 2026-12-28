@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+	<teiHeader xml:lang="es">
+		<fileDesc>
+			<titleStmt>
+				<title level="a" type="main">La precisión de las citas en los textos académicos</title>
+			</titleStmt>
+			<publicationStmt>
+				<publisher/>
+				<availability status="unknown"><licence/></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<biblStruct status="extracted">
+					<analytic>
+						<author>
+							<persName><forename type="first">Autoría</forename><surname>De</surname></persName>
+						</author>
+						<author>
+							<persName><forename type="first">Ejemplo</forename><surname>Resumen</surname></persName>
+						</author>
+						<title level="a" type="main">La precisión de las citas en los textos académicos</title>
+					</analytic>
+					<monogr>
+						<imprint>
+							<date/>
+						</imprint>
+					</monogr>
+					<idno type="MD5">CA659F1FF1BAA8ED5B280991ADB6D8C2</idno>
+				</biblStruct>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc>
+			<appInfo>
+				<application version="0.9.1" ident="GROBID" when="2026-12-28T01:47+0000">
+					<desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+					<label type="revision">0.9.1</label>
+					<label type="parameters">startPage=-1, endPage=-1, consolidateCitations=0, consolidateHeader=0, consolidateFunders=0, includeRawAffiliations=false, includeRawCitations=true, includeRawCopyrights=false, generateTeiIds=false, generateTeiCoordinates=[ref, biblStruct, p, head, note], flavor=null, debugLabelingCollector=disabled</label>
+					<ref target="https://github.com/kermitt2/grobid"/>
+				</application>
+			</appInfo>
+		</encodingDesc>
+		<profileDesc>
+			<abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p coords="1,70.87,157.74,453.54,9.94;1,70.87,172.13,373.75,9.94">Este documento de ejemplo reúne trabajos publicados sobre la precisión de las citas, la corrección de errores y la forma de citar programas informáticos. No presenta resultados propios.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head coords="1,70.87,204.01,90.54,13.72">Introducción</head><p coords="1,70.87,229.34,453.54,9.94;1,70.87,243.73,454.32,9.94;1,70.87,258.12,453.54,9.94;1,70.87,272.51,252.88,9.94">Citar permite que otra persona compruebe de dónde sale una afirmación. La precisión de las citas se ha estudiado en revistas médicas mediante revisiones de trabajos anteriores (Jergas y Baethge, 2015; Mogull, 2017). Una de ellas parte de que «Quotations and references are an indispensable element of scientific communication» (Jergas y Baethge, 2015, p. 1).</p><p coords="1,70.87,291.84,453.54,9.94;1,70.87,306.23,453.54,9.94;1,70.87,320.62,217.66,9.94">Este texto es un ejemplo inventado y no presenta resultados propios. Según Mogull (2017), conviene examinar también los métodos con los que se cuentan los errores. El siguiente apartado resume otros aspectos relacionados con la literatura científica.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head coords="1,70.87,352.50,171.22,13.72">Publicación y corrección</head><p coords="1,70.87,377.83,416.94,9.94;1,164.14,392.22,360.27,9.94;1,70.87,406.61,455.48,9.94">La presión por publicar y la frecuencia de resultados positivos se han analizado por separado <ref type="bibr" coords="1,490.62,377.83,35.73,9.94;1,70.87,392.22,28.08,9.94" target="#b2">(Fanelli, 2010a;</ref><ref type="bibr" coords="1,101.79,392.22,62.36,9.94" target="#b3">Fanelli, 2010b)</ref>. El primer análisis compara estados de un mismo país (Fanelli, 2010a), mientras que Fanelli (2010b) compara disciplinas. Ambos usan artículos publicados, no manuscritos rechazados.</p><p coords="1,70.87,425.94,453.54,9.94;1,70.87,440.33,453.54,9.94;1,70.87,454.72,34.57,9.94;1,202.86,454.72,321.55,9.94;1,70.87,469.11,243.61,9.94;1,387.48,469.11,4.36,9.94">Un error publicado puede seguir circulando durante años. Horbach y Halffman (2017) estudian el caso de las líneas celulares mal identificadas, y otros trabajos examinan cuánto tarda en corregirse un artículo <ref type="bibr" coords="1,107.51,454.72,95.34,9.94" target="#b0">(Besançon et al., 2022)</ref>. También se ha explorado la evaluación colaborativa de lo ya publicado.1 Falta saber si estas prácticas se extienden a otras áreas (Villaseca, 2018).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head coords="1,70.87,500.99,195.46,13.72">Citar algo más que artículos</head><p coords="1,70.87,526.32,453.54,9.94;1,70.87,540.71,453.54,9.94;1,70.87,555.10,380.63,9.94">Los programas informáticos también se citan. En palabras de Smith et al. (2016, p. 1), «Software is a critical part of modern research», y por eso proponen principios para reconocerlos. Las recomendaciones cubren la importancia, el crédito, la identificación y la persistencia.</p></div>
+			</abstract>
+		</profileDesc>
+	</teiHeader>
+	<facsimile>
+		<surface n="1" ulx="0.0" uly="0.0" lrx="595.2756" lry="841.8898"/>
+		<surface n="2" ulx="0.0" uly="0.0" lrx="595.2756" lry="841.8898"/>
+	</facsimile>
+	<text xml:lang="es">
+		<body/>
+		<back>
+			<div type="references">
+
+				<listBibl>
+
+<biblStruct coords="1,70.87,612.31,453.54,9.94;1,87.37,626.69,402.00,9.94" status="extracted" xml:id="b0">
+	<analytic>
+		<title level="a" type="main">Correction of scientific literature: Too little, too late</title>
+		<author>
+			<persName><forename type="first">L</forename><surname>Besançon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Bik</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Heathers</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Meyerowitz-Katz</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pbio.3001572</idno>
+		<ptr target="https://doi.org/10.1371/journal.pbio.3001572" />
+	</analytic>
+	<monogr>
+		<title level="j">PLOS Biology</title>
+		<imprint>
+			<biblScope unit="volume">20</biblScope>
+			<biblScope unit="issue">3</biblScope>
+			<biblScope unit="page">3001572</biblScope>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Besançon, L., Bik, E., Heathers, J., y Meyerowitz-Katz, G. (2022). Correction of scientific literature: Too little, too late! PLOS Biology, 20(3), e3001572. https://doi.org/10.1371/journal.pbio.3001572</note>
+</biblStruct>
+
+<biblStruct coords="1,70.87,646.03,454.32,9.94;1,87.37,660.42,419.26,9.94" status="extracted" xml:id="b1">
+	<analytic>
+		<title level="a" type="main">Using Crowdsourcing to Evaluate Published Scientific Literature: Methods and Example</title>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">W</forename><surname>Brown</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">B</forename><surname>Allison</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pone.0100647</idno>
+		<ptr target="https://doi.org/10.1371/journal.pone.0100647" />
+	</analytic>
+	<monogr>
+		<title level="j">PLoS ONE</title>
+		<imprint>
+			<biblScope unit="volume">9</biblScope>
+			<biblScope unit="issue">7</biblScope>
+			<biblScope unit="page">100647</biblScope>
+			<date type="published" when="2014">2014</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Brown, A. W., y Allison, D. B. (2014). Using Crowdsourcing to Evaluate Published Scientific Literature: Methods and Example. PLoS ONE, 9(7), e100647. https://doi.org/10.1371/journal.pone.0100647</note>
+</biblStruct>
+
+<biblStruct coords="1,70.87,679.76,453.54,9.94;1,87.37,694.15,364.94,9.94" status="extracted" xml:id="b2">
+	<analytic>
+		<title level="a" type="main">Do Pressures to Publish Increase Scientists&apos; Bias? An Empirical Support from US States Data</title>
+		<author>
+			<persName><forename type="first">D</forename><surname>Fanelli</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pone.0010271</idno>
+		<ptr target="https://doi.org/10.1371/journal.pone.0010271" />
+	</analytic>
+	<monogr>
+		<title level="j">PLoS ONE</title>
+		<imprint>
+			<biblScope unit="volume">5</biblScope>
+			<biblScope unit="issue">4</biblScope>
+			<biblScope unit="page">10271</biblScope>
+			<date type="published" when="2010">2010a</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Fanelli, D. (2010a). Do Pressures to Publish Increase Scientists&apos; Bias? An Empirical Support from US States Data. PLoS ONE, 5(4), e10271. https://doi.org/10.1371/journal.pone.0010271</note>
+</biblStruct>
+
+<biblStruct coords="1,70.87,713.48,455.48,9.94;1,87.37,727.87,235.20,9.94" status="extracted" xml:id="b3">
+	<analytic>
+		<title level="a" type="main">Positive&quot; Results Increase Down the Hierarchy of the Sciences</title>
+		<author>
+			<persName><forename type="first">D</forename><surname>Fanelli</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pone.0010068</idno>
+		<ptr target="https://doi.org/10.1371/journal.pone.0010068" />
+	</analytic>
+	<monogr>
+		<title level="j">PLoS ONE</title>
+		<imprint>
+			<biblScope unit="volume">5</biblScope>
+			<biblScope unit="issue">4</biblScope>
+			<biblScope unit="page">10068</biblScope>
+			<date type="published" when="2010">2010b</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Fanelli, D. (2010b). &quot;Positive&quot; Results Increase Down the Hierarchy of the Sciences. PLoS ONE, 5(4), e10068. https://doi.org/10.1371/journal.pone.0010068</note>
+</biblStruct>
+
+<biblStruct coords="2,70.87,70.87,453.54,9.94;2,87.37,85.25,438.98,9.94;2,87.37,99.64,60.32,9.94" status="extracted" xml:id="b4">
+	<analytic>
+		<title level="a" type="main">The ghosts of HeLa: How cell line misidentification contaminates the scientific literature</title>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">P J M</forename><surname>Horbach</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Halffman</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pone.0186281</idno>
+		<ptr target="https://doi.org/10.1371/journal.pone.0186281" />
+	</analytic>
+	<monogr>
+		<title level="j">PLOS ONE</title>
+		<imprint>
+			<biblScope unit="volume">12</biblScope>
+			<biblScope unit="issue">10</biblScope>
+			<biblScope unit="page">186281</biblScope>
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Horbach, S. P. J. M., y Halffman, W. (2017). The ghosts of HeLa: How cell line misidentification contaminates the scientific literature. PLOS ONE, 12(10), e0186281. https://doi.org/10.1371/journal. pone.0186281</note>
+</biblStruct>
+
+<biblStruct coords="2,70.87,118.98,453.54,9.94;2,87.37,133.37,306.04,9.94" status="extracted" xml:id="b5">
+	<analytic>
+		<title level="a" type="main">Quotation accuracy in medical journal articles-a systematic review and meta-analysis</title>
+		<author>
+			<persName><forename type="first">H</forename><surname>Jergas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Baethge</surname></persName>
+		</author>
+		<idno type="DOI">10.7717/peerj.1364</idno>
+		<ptr target="https://doi.org/10.7717/peerj.1364" />
+	</analytic>
+	<monogr>
+		<title level="j">PeerJ</title>
+		<imprint>
+			<biblScope unit="page" from="3" to="e1364" />
+			<date type="published" when="2015">2015</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Jergas, H., y Baethge, C. (2015). Quotation accuracy in medical journal articles-a systematic review and meta-analysis. PeerJ, 3, e1364. https://doi.org/10.7717/peerj.1364</note>
+</biblStruct>
+
+<biblStruct coords="2,70.87,152.71,453.54,9.94;2,87.37,167.09,437.04,9.94;2,87.37,181.48,117.52,9.94" status="extracted" xml:id="b6">
+	<analytic>
+		<title level="a" type="main">Improving the peer-review process and editorial quality: key errors escaping the review and editorial process in top scientific journals</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Margalida</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">À</forename><surname>Colomer</surname></persName>
+		</author>
+		<idno type="DOI">10.7717/peerj.1670</idno>
+		<ptr target="https://doi.org/10.7717/peerj.1670" />
+	</analytic>
+	<monogr>
+		<title level="j">PeerJ</title>
+		<imprint>
+			<biblScope unit="page" from="4" to="e1670" />
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Margalida, A., y Colomer, M. À. (2016). Improving the peer-review process and editorial quality: key errors escaping the review and editorial process in top scientific journals. PeerJ, 4, e1670. https:// doi.org/10.7717/peerj.1670</note>
+</biblStruct>
+
+<biblStruct coords="2,70.87,200.82,453.54,9.94;2,87.37,215.21,437.04,9.94;2,87.37,229.60,131.77,9.94" status="extracted" xml:id="b7">
+	<analytic>
+		<title level="a" type="main">Accuracy of cited &quot;facts&quot; in medical research articles: A review of study methodology and recalculation of quotation error rate</title>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">A</forename><surname>Mogull</surname></persName>
+		</author>
+		<idno type="DOI">10.1371/journal.pone.0184727</idno>
+		<ptr target="https://doi.org/10.1371/journal.pone.0184727" />
+	</analytic>
+	<monogr>
+		<title level="j">PLOS ONE</title>
+		<imprint>
+			<biblScope unit="volume">12</biblScope>
+			<biblScope unit="issue">9</biblScope>
+			<biblScope unit="page">184727</biblScope>
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Mogull, S. A. (2017). Accuracy of cited &quot;facts&quot; in medical research articles: A review of study methodology and recalculation of quotation error rate. PLOS ONE, 12(9), e0184727. https://doi.org/ 10.1371/journal.pone.0184727</note>
+</biblStruct>
+
+<biblStruct coords="2,70.87,248.93,453.54,9.94;2,87.37,263.32,382.47,9.94" status="extracted" xml:id="b8">
+	<analytic>
+		<title level="a" type="main">Software citation principles</title>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">M</forename><surname>Smith</surname></persName>
+			<affiliation>
+				<orgName type="collaboration">y FORCE11 Software Citation Working Group</orgName>
+			</affiliation>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">S</forename><surname>Katz</surname></persName>
+			<affiliation>
+				<orgName type="collaboration">y FORCE11 Software Citation Working Group</orgName>
+			</affiliation>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><forename type="middle">E</forename><surname>Niemeyer</surname></persName>
+			<affiliation>
+				<orgName type="collaboration">y FORCE11 Software Citation Working Group</orgName>
+			</affiliation>
+		</author>
+		<idno type="DOI">10.7717/peerj-cs.86</idno>
+		<ptr target="https://doi.org/10.7717/peerj-cs.86" />
+	</analytic>
+	<monogr>
+		<title level="j">PeerJ Computer Science</title>
+		<imprint>
+			<biblScope unit="page" from="2" to="e86" />
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Smith, A. M., Katz, D. S., Niemeyer, K. E., y FORCE11 Software Citation Working Group (2016). Software citation principles. PeerJ Computer Science, 2, e86. https://doi.org/10.7717/peerj-cs.86</note>
+</biblStruct>
+
+				</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

@@ -58,6 +58,10 @@ def test_reports_every_problem_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
         ("GROBID_URL", "not-a-url", "no es una URL válida"),
         ("LOG_LEVEL", "LOUD", "debe ser uno de estos valores: .* o 'ERROR'"),
         ("GROBID_URL", "http://" + "a" * 3000, "no es válida"),
+        ("GROBID_URL", "https://grobid.example.org", "este equipo o a una red privada"),
+        ("GROBID_URL", "http://8.8.8.8:8070", "este equipo o a una red privada"),
+        ("GROBID_URL", "http://[2001:4860:4860::8888]:8070", "este equipo o a una red privada"),
+        ("GROBID_TIMEOUT_SECONDS", "0", "debe ser 1 o mayor"),
     ],
 )
 def test_rejects_unsafe_values_without_echoing_them(
@@ -69,6 +73,25 @@ def test_rejects_unsafe_values_without_echoing_them(
         load_settings()
 
     assert value == "/" or value not in str(error.value)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1:8070/",
+        "http://[::1]:8070/",
+        "http://192.0.2.10:8070/",
+        "http://grobid:8070/",
+        "http://host.docker.internal:8070/",
+        "http://equipo.local:8070/",
+    ],
+)
+def test_grobid_may_run_on_this_computer_or_a_private_network(
+    monkeypatch: pytest.MonkeyPatch, url: str
+) -> None:
+    monkeypatch.setenv("GROBID_URL", url)
+
+    assert str(load_settings().grobid_url) == url
 
 
 def test_hides_secrets_when_printed(valid_environment: dict[str, str]) -> None:
