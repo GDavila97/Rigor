@@ -1,0 +1,47 @@
+title = "Aprendizaje activo, motivación y sueño en la universidad"
+language = "es"
+abstract = """Este documento de ejemplo agrupa trabajos publicados sobre aprendizaje activo,
+motivación y sueño en estudiantes universitarios. No presenta datos propios."""
+style = "superscript"
+references = [
+  "olivan2019",
+  "betti2022",
+  "hacisalihoglu2018",
+  "morina2019",
+  "ito2022",
+  "horn2018",
+  "feld2015",
+  "borquez2017",
+  "margalida2016",
+]
+
+[[sections]]
+heading = "Introducción"
+paragraphs = [
+  """El aprendizaje activo pide a los estudiantes que participen en clase en lugar de solo escuchar.
+Se ha estudiado en trabajo social, en relaciones internacionales y en biología
+[@olivan2019; @betti2022; @hacisalihoglu2018]. Una definición breve lo presenta como
+<q work="hacisalihoglu2018">a pedagogical approach that involves students engaging in collaborative
+learning</q> [@hacisalihoglu2018].""",
+  """Este documento es un ejemplo inventado. Agrupa trabajos publicados por tema y no presenta datos
+propios, así que ninguna de sus frases debe tomarse como un resultado.""",
+]
+
+[[sections]]
+heading = "Motivación"
+paragraphs = [
+  """La motivación aparece en estudios con métodos muy distintos [@morina2019; @ito2022]. También se
+han analizado las preferencias de los estudiantes con experimentos [@horn2018]. Varios trabajos
+relacionan la participación con el rendimiento
+[@olivan2019; @hacisalihoglu2018; @ito2022; @horn2018].""",
+  """Un aula de 60 m2 no admite las mismas actividades que un auditorio. El espacio es una de las
+variables que cambian entre estudios [@hacisalihoglu2018; @olivan2019].""",
+]
+
+[[sections]]
+heading = "Sueño y memoria"
+paragraphs = [
+  """Dormir después de estudiar se ha vinculado con la memoria declarativa [@feld2015]. Otros
+experimentos examinan la extinción de respuestas aprendidas [@borquez2017]. Reunir ambas líneas exige
+cuidado, porque no usan los mismos participantes ni las mismas tareas [@feld2015; @borquez2017].""",
+]

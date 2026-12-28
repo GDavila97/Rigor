@@ -12,13 +12,14 @@ Revisa tres cosas:
 
 ## Estado
 
-En desarrollo, fase F2: autenticación y seguridad. Las funciones anteriores todavía no están disponibles. Hoy existen:
+En desarrollo, fase F3: extracción del documento. Todavía no se comprueba ninguna cita: las tres revisiones anteriores son el objetivo. Hoy existen:
 
 - el modelo de datos completo, el almacén de archivos y la cola de trabajos con sus dos workers,
 - una API con cuentas, sesiones, invitaciones y proyectos privados,
+- la extracción de citas, referencias y sus enlaces desde DOCX, LaTeX y PDF, con una API para corregirla y confirmarla,
 - una pantalla de inicio y un sitio de una página.
 
-La app web todavía no tiene pantallas para entrar ni para administrar cuentas: por ahora se usan la API y la consola.
+La app web todavía no tiene pantallas para entrar, administrar cuentas ni subir documentos: por ahora se usan la API y la consola.
 
 ## Stack
 
@@ -50,10 +51,12 @@ docs            Documentación
 |---|---|
 | [Arquitectura](docs/architecture.md) | Componentes, pipeline, organización del código y versiones |
 | [Modelo de datos](docs/data-model.md) | Entidades, relaciones, índices, roles y borrado |
+| [Extracción del documento](docs/extraction.md) | Qué se lee de cada formato, cómo se enlazan las citas, garantías y límites |
 | [Decisiones](docs/adr/README.md) | Registro de decisiones de arquitectura (ADR) |
 | [Cuentas y acceso](docs/auth.md) | Primer arranque, invitaciones, sesiones, Google y GitHub, y restablecimiento |
 | [Seguridad](docs/security.md) | Amenazas, cómo se mitiga cada una y riesgos aceptados |
 | [Privacidad](docs/privacy.md) | Qué datos salen del equipo y cuáles nunca |
+| [Banco de extracción](ml/datasets/README.md#banco-de-extracción) | Documentos de prueba con respuestas, y cómo medir la extracción |
 | [Guía de anotación](ml/datasets/guia-anotacion.md) | Cómo se etiqueta el conjunto de evaluación en español |
 | [Glosario](docs/glossary.md) | Equivalencias entre los términos en español y el código |
 | [Revisión de fugas](docs/leak-checks.md) | Escaneo de secretos y datos personales |
@@ -62,7 +65,7 @@ docs            Documentación
 
 - Node.js 26.15.1 y pnpm. pnpm cambia por sí mismo a la versión fijada.
 - [uv](https://docs.astral.sh/uv/) 0.13.7 o posterior, anterior a la 0.15. uv instala la versión de Python fijada.
-- Docker con Compose, para los servicios.
+- Docker con Compose, para los servicios. GROBID, que lee los PDF, necesita unos 3 GB de memoria.
 - `psql`, solo para las pruebas de integración.
 - Para ejecutar los modelos, cuando estén disponibles: GPU NVIDIA con 8 GB de VRAM o más. El estado actual no necesita GPU.
 
@@ -94,7 +97,23 @@ uv run --env-file .env alembic upgrade head
 
 Un volumen creado antes de que existieran los roles necesita ejecutar su script una vez. El [modelo de datos](docs/data-model.md#roles) explica cómo, y también cómo cambiar las contraseñas.
 
-Los perfiles `gpu` y `full` añaden GROBID. Los puertos se publican solo en `127.0.0.1`, salvo que se cambie `BIND_ADDRESS`.
+El puerto se publica solo en `127.0.0.1`, salvo que se cambie `BIND_ADDRESS`.
+
+### Lectura de PDF
+
+Los PDF se leen con GROBID, que corre en CPU. Para levantarlo junto con la base:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml --profile dev --profile pdf up -d --wait
+```
+
+La primera vez descarga cerca de 500 MB. Los perfiles `gpu` y `full` también lo incluyen. Sin GROBID, los DOCX y el LaTeX funcionan igual, y la extracción de un PDF falla con un aviso.
+
+GROBID no tiene autenticación, así que su puerto se publica siempre en `127.0.0.1`. Si corre en otro equipo, se llega a él por un túnel SSH, sin cambiar `GROBID_URL`:
+
+```bash
+ssh -N -L 8070:127.0.0.1:8070 usuario@servidor
+```
 
 ### Primer arranque
 
@@ -148,6 +167,12 @@ TEST_DATABASE_URL=postgresql://postgres:solo-para-pruebas@127.0.0.1:55432/postgr
 docker stop rigor-test    # elimina el contenedor y sus datos
 ```
 
+El CI lee los PDF con respuestas de GROBID ya grabadas. Las pruebas con el servicio real solo corren si `TEST_GROBID_URL` está definida:
+
+```bash
+TEST_GROBID_URL=http://127.0.0.1:8070 uv run pytest -m grobid
+```
+
 ## Variables de entorno
 
 La API no arranca si falta una variable obligatoria o si su valor es inseguro. [`.env.example`](.env.example) describe cada una.
@@ -170,10 +195,13 @@ La API no arranca si falta una variable obligatoria o si su valor es inseguro. [
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | No | Envío de los enlaces por correo |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | No | Acceso con Google |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | No | Acceso con GitHub |
-| `GROBID_URL`, `OLLAMA_BASE_URL` | No | Direcciones de los servicios de extracción y del LLM |
+| `GROBID_URL` | No | Dirección de GROBID, que recibe los PDF: solo este equipo o una red privada |
+| `GROBID_TIMEOUT_SECONDS` | No | Espera máxima por cada PDF |
+| `OLLAMA_BASE_URL` | No | Dirección del LLM local |
 | `LOG_LEVEL` | No | Detalle de los registros |
 | `SENTRY_DSN`, `VITE_SENTRY_DSN` | No | Reporte de errores, apagado si están vacías |
 | `TEST_DATABASE_URL` | No | Servidor exclusivo para las pruebas de integración |
+| `TEST_GROBID_URL` | No | GROBID en marcha, para las pruebas con PDF |
 
 ## Licencia
 

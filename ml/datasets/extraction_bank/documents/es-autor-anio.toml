@@ -1,0 +1,62 @@
+title = "La precisión de las citas en los textos académicos"
+language = "es"
+abstract = """Este documento de ejemplo reúne trabajos publicados sobre la precisión de las citas, la
+corrección de errores y la forma de citar programas informáticos. No presenta resultados propios."""
+style = "author_year"
+references = [
+  "fanelli2010pressures",
+  "fanelli2010positive",
+  "mogull2017",
+  "jergas2015",
+  "smith2016",
+  "horbach2017",
+  "besancon2022",
+  "brown2014",
+  "margalida2016",
+]
+
+[suffixes]
+fanelli2010pressures = "a"
+fanelli2010positive = "b"
+
+# Se cita sin estar en la bibliografía, para comprobar que se marca y no se descarta.
+[[unlisted]]
+id = "villaseca2018"
+author = [{ family = "Villaseca", given = "Rosa" }]
+issued = { date-parts = [[2018]] }
+title = "Obra inventada que falta en la bibliografía"
+
+[[sections]]
+heading = "Introducción"
+paragraphs = [
+  """Citar permite que otra persona compruebe de dónde sale una afirmación. La precisión de las
+citas se ha estudiado en revistas médicas mediante revisiones de trabajos anteriores
+[@jergas2015; @mogull2017]. Una de ellas parte de que <q work="jergas2015">Quotations and references
+are an indispensable element of scientific communication</q> [@jergas2015, p. 1].""",
+  """Este texto es un ejemplo inventado y no presenta resultados propios. Según @mogull2017, conviene
+examinar también los métodos con los que se cuentan los errores. El siguiente apartado resume otros
+aspectos relacionados con la literatura científica.""",
+]
+
+[[sections]]
+heading = "Publicación y corrección"
+paragraphs = [
+  """La presión por publicar y la frecuencia de resultados positivos se han analizado por separado
+[@fanelli2010pressures; @fanelli2010positive]. El primer análisis compara estados de un mismo país
+[@fanelli2010pressures], mientras que @fanelli2010positive compara disciplinas. Ambos usan artículos
+publicados, no manuscritos rechazados.""",
+  """Un error publicado puede seguir circulando durante años. @horbach2017 estudian el caso de las
+líneas celulares mal identificadas, y otros trabajos examinan cuánto tarda en corregirse un artículo
+[@besancon2022]. También se ha explorado la evaluación colaborativa de lo ya publicado.<note>Un
+ejemplo con sus métodos está en @brown2014.</note> Falta saber si estas prácticas se extienden a
+otras áreas [@villaseca2018].""",
+]
+
+[[sections]]
+heading = "Citar algo más que artículos"
+paragraphs = [
+  """Los programas informáticos también se citan. En palabras de @smith2016 [1], <q
+work="smith2016">Software is a critical part of modern research</q>, y por eso proponen principios
+para reconocerlos. Las recomendaciones cubren la importancia, el crédito, la identificación y la
+persistencia.""",
+]

@@ -1,0 +1,957 @@
+[
+  {
+    "id": "fanelli2010pressures",
+    "type": "article-journal",
+    "title": "Do Pressures to Publish Increase Scientists' Bias? An Empirical Support from US States Data",
+    "author": [
+      {
+        "family": "Fanelli",
+        "given": "Daniele"
+      }
+    ],
+    "container-title": "PLoS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "volume": "5",
+    "issue": "4",
+    "page": "e10271",
+    "DOI": "10.1371/journal.pone.0010271"
+  },
+  {
+    "id": "fanelli2010positive",
+    "type": "article-journal",
+    "title": "“Positive” Results Increase Down the Hierarchy of the Sciences",
+    "author": [
+      {
+        "family": "Fanelli",
+        "given": "Daniele"
+      }
+    ],
+    "container-title": "PLoS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "volume": "5",
+    "issue": "4",
+    "page": "e10068",
+    "DOI": "10.1371/journal.pone.0010068"
+  },
+  {
+    "id": "mogull2017",
+    "type": "article-journal",
+    "title": "Accuracy of cited “facts” in medical research articles: A review of study methodology and recalculation of quotation error rate",
+    "author": [
+      {
+        "family": "Mogull",
+        "given": "Scott A."
+      }
+    ],
+    "container-title": "PLOS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "volume": "12",
+    "issue": "9",
+    "page": "e0184727",
+    "DOI": "10.1371/journal.pone.0184727"
+  },
+  {
+    "id": "jergas2015",
+    "type": "article-journal",
+    "title": "Quotation accuracy in medical journal articles—a systematic review and meta-analysis",
+    "author": [
+      {
+        "family": "Jergas",
+        "given": "Hannah"
+      },
+      {
+        "family": "Baethge",
+        "given": "Christopher"
+      }
+    ],
+    "container-title": "PeerJ",
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "volume": "3",
+    "page": "e1364",
+    "DOI": "10.7717/peerj.1364"
+  },
+  {
+    "id": "smith2016",
+    "type": "article-journal",
+    "title": "Software citation principles",
+    "author": [
+      {
+        "family": "Smith",
+        "given": "Arfon M."
+      },
+      {
+        "family": "Katz",
+        "given": "Daniel S."
+      },
+      {
+        "family": "Niemeyer",
+        "given": "Kyle E."
+      },
+      {
+        "literal": "FORCE11 Software Citation Working Group"
+      }
+    ],
+    "container-title": "PeerJ Computer Science",
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "volume": "2",
+    "page": "e86",
+    "DOI": "10.7717/peerj-cs.86"
+  },
+  {
+    "id": "horbach2017",
+    "type": "article-journal",
+    "title": "The ghosts of HeLa: How cell line misidentification contaminates the scientific literature",
+    "author": [
+      {
+        "family": "Horbach",
+        "given": "Serge P. J. M."
+      },
+      {
+        "family": "Halffman",
+        "given": "Willem"
+      }
+    ],
+    "container-title": "PLOS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "volume": "12",
+    "issue": "10",
+    "page": "e0186281",
+    "DOI": "10.1371/journal.pone.0186281"
+  },
+  {
+    "id": "besancon2022",
+    "type": "article-journal",
+    "title": "Correction of scientific literature: Too little, too late!",
+    "author": [
+      {
+        "family": "Besançon",
+        "given": "Lonni"
+      },
+      {
+        "family": "Bik",
+        "given": "Elisabeth"
+      },
+      {
+        "family": "Heathers",
+        "given": "James"
+      },
+      {
+        "family": "Meyerowitz-Katz",
+        "given": "Gideon"
+      }
+    ],
+    "container-title": "PLOS Biology",
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "volume": "20",
+    "issue": "3",
+    "page": "e3001572",
+    "DOI": "10.1371/journal.pbio.3001572"
+  },
+  {
+    "id": "brown2014",
+    "type": "article-journal",
+    "title": "Using Crowdsourcing to Evaluate Published Scientific Literature: Methods and Example",
+    "author": [
+      {
+        "family": "Brown",
+        "given": "Andrew W."
+      },
+      {
+        "family": "Allison",
+        "given": "David B."
+      }
+    ],
+    "container-title": "PLoS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "volume": "9",
+    "issue": "7",
+    "page": "e100647",
+    "DOI": "10.1371/journal.pone.0100647"
+  },
+  {
+    "id": "margalida2016",
+    "type": "article-journal",
+    "title": "Improving the peer-review process and editorial quality: key errors escaping the review and editorial process in top scientific journals",
+    "author": [
+      {
+        "family": "Margalida",
+        "given": "Antoni"
+      },
+      {
+        "family": "Colomer",
+        "given": "Mª Àngels"
+      }
+    ],
+    "container-title": "PeerJ",
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "volume": "4",
+    "page": "e1670",
+    "DOI": "10.7717/peerj.1670"
+  },
+  {
+    "id": "freedman2015",
+    "type": "article-journal",
+    "title": "The Economics of Reproducibility in Preclinical Research",
+    "author": [
+      {
+        "family": "Freedman",
+        "given": "Leonard P."
+      },
+      {
+        "family": "Cockburn",
+        "given": "Iain M."
+      },
+      {
+        "family": "Simcoe",
+        "given": "Timothy S."
+      }
+    ],
+    "container-title": "PLOS Biology",
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "volume": "13",
+    "issue": "6",
+    "page": "e1002165",
+    "DOI": "10.1371/journal.pbio.1002165"
+  },
+  {
+    "id": "wallach2018",
+    "type": "article-journal",
+    "title": "Reproducible research practices, transparency, and open access data in the biomedical literature, 2015–2017",
+    "author": [
+      {
+        "family": "Wallach",
+        "given": "Joshua D."
+      },
+      {
+        "family": "Boyack",
+        "given": "Kevin W."
+      },
+      {
+        "family": "Ioannidis",
+        "given": "John P. A."
+      }
+    ],
+    "container-title": "PLOS Biology",
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "volume": "16",
+    "issue": "11",
+    "page": "e2006930",
+    "DOI": "10.1371/journal.pbio.2006930"
+  },
+  {
+    "id": "gorgolewski2016",
+    "type": "article-journal",
+    "title": "A Practical Guide for Improving Transparency and Reproducibility in Neuroimaging Research",
+    "author": [
+      {
+        "family": "Gorgolewski",
+        "given": "Krzysztof J."
+      },
+      {
+        "family": "Poldrack",
+        "given": "Russell A."
+      }
+    ],
+    "container-title": "PLOS Biology",
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "volume": "14",
+    "issue": "7",
+    "page": "e1002506",
+    "DOI": "10.1371/journal.pbio.1002506"
+  },
+  {
+    "id": "heroux2017",
+    "type": "article-journal",
+    "title": "Questionable science and reproducibility in electrical brain stimulation research",
+    "author": [
+      {
+        "family": "Héroux",
+        "given": "Martin E."
+      },
+      {
+        "family": "Loo",
+        "given": "Colleen K."
+      },
+      {
+        "family": "Taylor",
+        "given": "Janet L."
+      },
+      {
+        "family": "Gandevia",
+        "given": "Simon C."
+      }
+    ],
+    "container-title": "PLOS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "volume": "12",
+    "issue": "4",
+    "page": "e0175635",
+    "DOI": "10.1371/journal.pone.0175635"
+  },
+  {
+    "id": "carbone2016",
+    "type": "article-journal",
+    "title": "Pain and Laboratory Animals: Publication Practices for Better Data Reproducibility and Better Animal Welfare",
+    "author": [
+      {
+        "family": "Carbone",
+        "given": "Larry"
+      },
+      {
+        "family": "Austin",
+        "given": "Jamie"
+      }
+    ],
+    "container-title": "PLOS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "volume": "11",
+    "issue": "5",
+    "page": "e0155001",
+    "DOI": "10.1371/journal.pone.0155001"
+  },
+  {
+    "id": "gold2016",
+    "type": "article-journal",
+    "title": "Accelerating Translational Research through Open Science: The Neuro Experiment",
+    "author": [
+      {
+        "family": "Gold",
+        "given": "E. Richard"
+      }
+    ],
+    "container-title": "PLOS Biology",
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "volume": "14",
+    "issue": "12",
+    "page": "e2001259",
+    "DOI": "10.1371/journal.pbio.2001259"
+  },
+  {
+    "id": "wilkinson2016",
+    "type": "article-journal",
+    "title": "The FAIR Guiding Principles for scientific data management and stewardship",
+    "author": [
+      {
+        "family": "Wilkinson",
+        "given": "Mark D."
+      },
+      {
+        "family": "Dumontier",
+        "given": "Michel"
+      },
+      {
+        "family": "Aalbersberg",
+        "given": "IJsbrand Jan"
+      },
+      {
+        "family": "Appleton",
+        "given": "Gabrielle"
+      },
+      {
+        "family": "Axton",
+        "given": "Myles"
+      },
+      {
+        "family": "Baak",
+        "given": "Arie"
+      },
+      {
+        "family": "Blomberg",
+        "given": "Niklas"
+      },
+      {
+        "family": "Boiten",
+        "given": "Jan-Willem"
+      },
+      {
+        "family": "da Silva Santos",
+        "given": "Luiz Bonino"
+      },
+      {
+        "family": "Bourne",
+        "given": "Philip E."
+      },
+      {
+        "family": "Bouwman",
+        "given": "Jildau"
+      },
+      {
+        "family": "Brookes",
+        "given": "Anthony J."
+      },
+      {
+        "family": "Clark",
+        "given": "Tim"
+      },
+      {
+        "family": "Crosas",
+        "given": "Mercè"
+      },
+      {
+        "family": "Dillo",
+        "given": "Ingrid"
+      },
+      {
+        "family": "Dumon",
+        "given": "Olivier"
+      },
+      {
+        "family": "Edmunds",
+        "given": "Scott"
+      },
+      {
+        "family": "Evelo",
+        "given": "Chris T."
+      },
+      {
+        "family": "Finkers",
+        "given": "Richard"
+      },
+      {
+        "family": "Gonzalez-Beltran",
+        "given": "Alejandra"
+      },
+      {
+        "family": "Gray",
+        "given": "Alasdair J.G."
+      },
+      {
+        "family": "Groth",
+        "given": "Paul"
+      },
+      {
+        "family": "Goble",
+        "given": "Carole"
+      },
+      {
+        "family": "Grethe",
+        "given": "Jeffrey S."
+      },
+      {
+        "family": "Heringa",
+        "given": "Jaap"
+      },
+      {
+        "family": "’t Hoen",
+        "given": "Peter A.C"
+      },
+      {
+        "family": "Hooft",
+        "given": "Rob"
+      },
+      {
+        "family": "Kuhn",
+        "given": "Tobias"
+      },
+      {
+        "family": "Kok",
+        "given": "Ruben"
+      },
+      {
+        "family": "Kok",
+        "given": "Joost"
+      },
+      {
+        "family": "Lusher",
+        "given": "Scott J."
+      },
+      {
+        "family": "Martone",
+        "given": "Maryann E."
+      },
+      {
+        "family": "Mons",
+        "given": "Albert"
+      },
+      {
+        "family": "Packer",
+        "given": "Abel L."
+      },
+      {
+        "family": "Persson",
+        "given": "Bengt"
+      },
+      {
+        "family": "Rocca-Serra",
+        "given": "Philippe"
+      },
+      {
+        "family": "Roos",
+        "given": "Marco"
+      },
+      {
+        "family": "van Schaik",
+        "given": "Rene"
+      },
+      {
+        "family": "Sansone",
+        "given": "Susanna-Assunta"
+      },
+      {
+        "family": "Schultes",
+        "given": "Erik"
+      },
+      {
+        "family": "Sengstag",
+        "given": "Thierry"
+      },
+      {
+        "family": "Slater",
+        "given": "Ted"
+      },
+      {
+        "family": "Strawn",
+        "given": "George"
+      },
+      {
+        "family": "Swertz",
+        "given": "Morris A."
+      },
+      {
+        "family": "Thompson",
+        "given": "Mark"
+      },
+      {
+        "family": "van der Lei",
+        "given": "Johan"
+      },
+      {
+        "family": "van Mulligen",
+        "given": "Erik"
+      },
+      {
+        "family": "Velterop",
+        "given": "Jan"
+      },
+      {
+        "family": "Waagmeester",
+        "given": "Andra"
+      },
+      {
+        "family": "Wittenburg",
+        "given": "Peter"
+      },
+      {
+        "family": "Wolstencroft",
+        "given": "Katherine"
+      },
+      {
+        "family": "Zhao",
+        "given": "Jun"
+      },
+      {
+        "family": "Mons",
+        "given": "Barend"
+      }
+    ],
+    "container-title": "Scientific Data",
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "volume": "3",
+    "issue": "1",
+    "page": "160018",
+    "DOI": "10.1038/sdata.2016.18"
+  },
+  {
+    "id": "langham2021",
+    "type": "article-journal",
+    "title": "Is the open access citation advantage real? A systematic review of the citation of open access and subscription-based articles",
+    "author": [
+      {
+        "family": "Langham-Putrow",
+        "given": "Allison"
+      },
+      {
+        "family": "Bakker",
+        "given": "Caitlin"
+      },
+      {
+        "family": "Riegelman",
+        "given": "Amy"
+      }
+    ],
+    "container-title": "PLOS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "volume": "16",
+    "issue": "6",
+    "page": "e0253129",
+    "DOI": "10.1371/journal.pone.0253129"
+  },
+  {
+    "id": "ioannidis2005",
+    "type": "article-journal",
+    "title": "Why Most Published Research Findings Are False",
+    "author": [
+      {
+        "family": "Ioannidis",
+        "given": "John P. A."
+      }
+    ],
+    "container-title": "PLoS Medicine",
+    "issued": {
+      "date-parts": [
+        [
+          2005
+        ]
+      ]
+    },
+    "volume": "2",
+    "issue": "8",
+    "page": "e124",
+    "DOI": "10.1371/journal.pmed.0020124"
+  },
+  {
+    "id": "olivan2019",
+    "type": "article-journal",
+    "title": "The use of flipped classroom as an active learning approach improves academic performance in social work: A randomized trial in a university",
+    "author": [
+      {
+        "family": "Oliván Blázquez",
+        "given": "Bárbara"
+      },
+      {
+        "family": "Masluk",
+        "given": "Barbara"
+      },
+      {
+        "family": "Gascon",
+        "given": "Santiago"
+      },
+      {
+        "family": "Fueyo Díaz",
+        "given": "Ricardo"
+      },
+      {
+        "family": "Aguilar-Latorre",
+        "given": "Alejandra"
+      },
+      {
+        "family": "Artola Magallón",
+        "given": "Isabel"
+      },
+      {
+        "family": "Magallón Botaya",
+        "given": "Rosa"
+      }
+    ],
+    "container-title": "PLOS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "volume": "14",
+    "issue": "4",
+    "page": "e0214623",
+    "DOI": "10.1371/journal.pone.0214623"
+  },
+  {
+    "id": "betti2022",
+    "type": "article-journal",
+    "title": "Can active learning techniques simultaneously develop students’ hard and soft skills? Evidence from an international relations class",
+    "author": [
+      {
+        "family": "Betti",
+        "given": "Andrea"
+      },
+      {
+        "family": "Biderbost",
+        "given": "Pablo"
+      },
+      {
+        "family": "García Domonte",
+        "given": "Aurora"
+      }
+    ],
+    "container-title": "PLOS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "volume": "17",
+    "issue": "4",
+    "page": "e0265408",
+    "DOI": "10.1371/journal.pone.0265408"
+  },
+  {
+    "id": "morina2019",
+    "type": "article-journal",
+    "title": "The keys to learning for university students with disabilities: Motivation, emotion and faculty-student relationships",
+    "author": [
+      {
+        "family": "Moriña",
+        "given": "Anabel"
+      }
+    ],
+    "container-title": "PLOS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "volume": "14",
+    "issue": "5",
+    "page": "e0215249",
+    "DOI": "10.1371/journal.pone.0215249"
+  },
+  {
+    "id": "hacisalihoglu2018",
+    "type": "article-journal",
+    "title": "The use of an active learning approach in a SCALE-UP learning space improves academic performance in undergraduate General Biology",
+    "author": [
+      {
+        "family": "Hacisalihoglu",
+        "given": "Gokhan"
+      },
+      {
+        "family": "Stephens",
+        "given": "Desmond"
+      },
+      {
+        "family": "Johnson",
+        "given": "Lewis"
+      },
+      {
+        "family": "Edington",
+        "given": "Maurice"
+      }
+    ],
+    "container-title": "PLOS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "volume": "13",
+    "issue": "5",
+    "page": "e0197916",
+    "DOI": "10.1371/journal.pone.0197916"
+  },
+  {
+    "id": "ito2022",
+    "type": "article-journal",
+    "title": "Examining the causal relationships between interpersonal motivation, engagement, and academic performance among university students",
+    "author": [
+      {
+        "family": "Ito",
+        "given": "Takamichi"
+      },
+      {
+        "family": "Umemoto",
+        "given": "Takatoyo"
+      }
+    ],
+    "container-title": "PLOS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "volume": "17",
+    "issue": "9",
+    "page": "e0274229",
+    "DOI": "10.1371/journal.pone.0274229"
+  },
+  {
+    "id": "feld2015",
+    "type": "article-journal",
+    "title": "Sleep smart—optimizing sleep for declarative learning and memory",
+    "author": [
+      {
+        "family": "Feld",
+        "given": "Gordon B."
+      },
+      {
+        "family": "Diekelmann",
+        "given": "Susanne"
+      }
+    ],
+    "container-title": "Frontiers in Psychology",
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "volume": "6",
+    "DOI": "10.3389/fpsyg.2015.00622"
+  },
+  {
+    "id": "horn2018",
+    "type": "article-journal",
+    "title": "Which preferences associate with school performance?—Lessons from an exploratory study with university students",
+    "author": [
+      {
+        "family": "Horn",
+        "given": "Daniel"
+      },
+      {
+        "family": "Kiss",
+        "given": "Hubert Janos"
+      }
+    ],
+    "container-title": "PLOS ONE",
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "volume": "13",
+    "issue": "2",
+    "page": "e0190163",
+    "DOI": "10.1371/journal.pone.0190163"
+  },
+  {
+    "id": "borquez2017",
+    "type": "article-journal",
+    "title": "Post-Learning Sleep Transiently Boosts Context Specific Operant Extinction Memory",
+    "author": [
+      {
+        "family": "Borquez",
+        "given": "Margarita"
+      },
+      {
+        "family": "Contreras",
+        "given": "María P."
+      },
+      {
+        "family": "Vivaldi",
+        "given": "Ennio"
+      },
+      {
+        "family": "Born",
+        "given": "Jan"
+      },
+      {
+        "family": "Inostroza",
+        "given": "Marion"
+      }
+    ],
+    "container-title": "Frontiers in Behavioral Neuroscience",
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "volume": "11",
+    "page": "74",
+    "DOI": "10.3389/fnbeh.2017.00074"
+  }
+]

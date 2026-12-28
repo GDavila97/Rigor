@@ -1,0 +1,48 @@
+title = "Notes on reproducible research practices"
+language = "en"
+abstract = """This sample document groups published work on reproducible research by topic: costs,
+reporting and openness. It reports no results of its own."""
+style = "numeric"
+references = [
+  "ioannidis2005",
+  "freedman2015",
+  "wallach2018",
+  "gorgolewski2016",
+  "heroux2017",
+  "carbone2016",
+  "gold2016",
+  "wilkinson2016",
+  "langham2021",
+]
+
+[[sections]]
+heading = "Introduction"
+paragraphs = [
+  """Reproducibility has been discussed from several angles over the last two decades. An early and
+widely read essay opens by saying that <q work="ioannidis2005">There is increasing concern that most
+current published research findings are false</q> [@ioannidis2005, p. 696]. Later work examined costs,
+reporting and sharing practices [@freedman2015; @wallach2018; @gorgolewski2016; @heroux2017].""",
+  """This text is an invented example and reports no results of its own. It only groups published work
+by topic, so that every sentence with a citation can be traced to its source.""",
+]
+
+[[sections]]
+heading = "Costs and reporting"
+paragraphs = [
+  """The economic side of the problem has been studied for preclinical research [@freedman2015].
+Reporting practices have been reviewed in specific fields, including neuroimaging, brain stimulation
+and animal research [@gorgolewski2016; @heroux2017; @carbone2016]. In @wallach2018, the authors
+describe how often articles share data and code.""",
+  """Guidance differs between fields, but some advice is common: register the plan, share the data and
+describe the analysis [@ioannidis2005; @wallach2018; @gorgolewski2016; @heroux2017; @wilkinson2016].
+The range of values used in the examples below is [0, 1], which is not a citation.""",
+]
+
+[[sections]]
+heading = "Openness"
+paragraphs = [
+  """Institutions have also described their own policies [@gold2016]. The principles for findable,
+accessible, interoperable and reusable data are often used as a reference
+[@wilkinson2016]. Whether open access articles receive more citations is a separate question
+[@wilkinson2016; @langham2021].""",
+]
