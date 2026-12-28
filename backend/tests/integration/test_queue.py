@@ -31,6 +31,8 @@ from rigor.workers.tasks import MAX_RETRIES, RECOVERY_TASK, WORKER_STOPPED, crea
 pytestmark = pytest.mark.integration
 
 SAVED_BEFORE_CRASH = "0" * 64
+# El reintento usa el reloj del equipo y la cola, el de PostgreSQL, que puede ir por detrás.
+ALREADY_DUE = -60
 
 
 class ObservedStorage(DiskFileStorage):
@@ -125,7 +127,9 @@ def create_app(settings: Settings, container: Container, storage: DiskFileStorag
     connector = PsycopgConnector(
         conninfo=str(settings.database_url), kwargs={"options": "-c search_path=procrastinate"}
     )
-    return create_worker_app(connector, container.open_unit_of_work, storage, retry_seconds=0)
+    return create_worker_app(
+        connector, container.open_unit_of_work, storage, retry_seconds=ALREADY_DUE
+    )
 
 
 async def drain(app: App, queue: QueueName) -> None:
