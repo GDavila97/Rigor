@@ -12,6 +12,8 @@ dev = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "ruff==0.17.8",
+    "types-defusedxml==0.7.0.20261226",
+    "typst==0.15.2",
 ]
 
 [tool.alembic]
@@ -21,10 +23,12 @@ file_template = "%%(rev)s_%%(slug)s"
 [tool.ruff]
 target-version = "py313"
 line-length = 100
-src = ["backend/src", "backend/tests"]
+src = ["backend/src", "backend/tests", "ml/datasets"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "S", "C4", "SIM", "RUF", "PT", "PTH", "T20", "ERA", "ANN", "N"]
+# Signos tipográficos que aparecen en las citas: rango, apóstrofo y guion.
+allowed-confusables = ["–", "‘", "’", "‐"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "S105", "S106"]
@@ -32,16 +36,19 @@ select = ["E", "F", "W", "I", "UP", "B", "S", "C4", "SIM", "RUF", "PT", "PTH", "
 [tool.mypy]
 strict = true
 files = ["backend", "ml"]
-mypy_path = ["backend/src", "backend/tests"]
+mypy_path = ["backend/src", "backend/tests", "ml/datasets"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 
 [tool.pytest]
 testpaths = ["backend/tests", "ml/tests"]
-pythonpath = ["backend/tests"]
+pythonpath = ["backend/tests", "ml/datasets"]
 addopts = ["-ra", "--import-mode=importlib"]
 strict = true
-markers = ["integration: necesita un PostgreSQL disponible (TEST_DATABASE_URL)"]
+markers = [
+    "integration: necesita un PostgreSQL disponible (TEST_DATABASE_URL)",
+    "grobid: necesita GROBID en marcha (TEST_GROBID_URL); el CI las omite",
+]
 
 [tool.coverage.run]
 source = ["rigor"]
