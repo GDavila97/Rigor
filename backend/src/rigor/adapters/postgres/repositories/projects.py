@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import Select, delete, exists, func, select, update
+from sqlalchemy import Select, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from rigor.adapters.postgres.tables.projects import (
@@ -8,7 +8,12 @@ from rigor.adapters.postgres.tables.projects import (
     ProjectRow,
     ReferenceFileRow,
 )
-from rigor.domain.projects import DocumentVersion, Project, ReferenceFile
+from rigor.domain.projects import (
+    DocumentVersion,
+    ExtractionWarning,
+    Project,
+    ReferenceFile,
+)
 from rigor.domain.values import Sha256, StoragePath
 
 
@@ -81,6 +86,8 @@ class PostgresDocumentVersionRepository:
                 file_path=version.file_path.value,
                 analysis_level=version.analysis_level,
                 status=version.status,
+                extracted_text_path=_path_value(version.extracted_text_path),
+                extraction_warnings=list(version.extraction_warnings),
                 created_at=version.created_at,
             )
         )
@@ -88,29 +95,39 @@ class PostgresDocumentVersionRepository:
 
     def get(self, version_id: UUID) -> DocumentVersion | None:
         row = self._session.get(DocumentVersionRow, version_id)
-        if row is None:
-            return None
-        return DocumentVersion(
-            id=row.id,
-            project_id=row.project_id,
-            number=row.number,
-            file_name=row.file_name,
-            format=row.format,
-            sha256=Sha256(row.sha256),
-            file_path=StoragePath(row.file_path),
-            analysis_level=row.analysis_level,
-            status=row.status,
-            created_at=row.created_at,
-        )
+        return _to_version(row) if row else None
 
-    def is_owned(self, version_id: UUID, owner_id: UUID) -> bool:
-        owned = (
-            exists()
-            .where(DocumentVersionRow.id == version_id)
-            .where(DocumentVersionRow.project_id == ProjectRow.id)
-            .where(ProjectRow.owner_id == owner_id)
+    def lock(self, version_id: UUID) -> DocumentVersion | None:
+        row = self._session.get(
+            DocumentVersionRow, version_id, with_for_update=True, populate_existing=True
         )
-        return bool(self._session.scalar(select(owned)))
+        return _to_version(row) if row else None
+
+    def find_owned(self, version_id: UUID, owner_id: UUID) -> DocumentVersion | None:
+        row = self._session.scalar(_owned_version(version_id, owner_id))
+        return _to_version(row) if row else None
+
+    def lock_owned(self, version_id: UUID, owner_id: UUID) -> DocumentVersion | None:
+        row = self._session.scalar(
+            _owned_version(version_id, owner_id).with_for_update(of=DocumentVersionRow),
+            execution_options={"populate_existing": True},
+        )
+        return _to_version(row) if row else None
+
+    def list_by_project(self, project_id: UUID) -> list[DocumentVersion]:
+        rows = self._session.scalars(
+            select(DocumentVersionRow)
+            .where(DocumentVersionRow.project_id == project_id)
+            .order_by(DocumentVersionRow.number.desc())
+        )
+        return [_to_version(row) for row in rows]
+
+    def update(self, version: DocumentVersion) -> None:
+        row = self._session.get_one(DocumentVersionRow, version.id)
+        row.status = version.status
+        row.extracted_text_path = _path_value(version.extracted_text_path)
+        row.extraction_warnings = list(version.extraction_warnings)
+        self._session.flush()
 
     def next_number(self, project_id: UUID) -> int:
         last = self._session.scalar(
@@ -154,6 +171,37 @@ class PostgresDocumentVersionRepository:
 
 def _owned(project_id: UUID, owner_id: UUID) -> Select[ProjectRow]:
     return select(ProjectRow).where(ProjectRow.id == project_id, ProjectRow.owner_id == owner_id)
+
+
+def _owned_version(version_id: UUID, owner_id: UUID) -> Select[DocumentVersionRow]:
+    return (
+        select(DocumentVersionRow)
+        .join(ProjectRow, ProjectRow.id == DocumentVersionRow.project_id)
+        .where(DocumentVersionRow.id == version_id, ProjectRow.owner_id == owner_id)
+    )
+
+
+def _path_value(path: StoragePath | None) -> str | None:
+    return path.value if path else None
+
+
+def _to_version(row: DocumentVersionRow) -> DocumentVersion:
+    return DocumentVersion(
+        id=row.id,
+        project_id=row.project_id,
+        number=row.number,
+        file_name=row.file_name,
+        format=row.format,
+        sha256=Sha256(row.sha256),
+        file_path=StoragePath(row.file_path),
+        analysis_level=row.analysis_level,
+        status=row.status,
+        extracted_text_path=StoragePath(row.extracted_text_path)
+        if row.extracted_text_path
+        else None,
+        extraction_warnings=tuple(ExtractionWarning(item) for item in row.extraction_warnings),
+        created_at=row.created_at,
+    )
 
 
 def _to_project(row: ProjectRow) -> Project:

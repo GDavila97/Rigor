@@ -94,6 +94,14 @@ Los valores que no cambian entre idiomas aparecen iguales en las dos columnas.
 | | analizando | `analyzing` |
 | | terminado | `completed` |
 | | error | `failed` |
+| `document_version`: ruta_texto_extraido → `extracted_text_path` | ruta, o vacío | ruta |
+| `document_version`: avisos_extraccion → `extraction_warnings` | inclusion_fuera_del_proyecto | `include_outside_project` |
+| | inclusion_no_encontrada | `include_not_found` |
+| | inclusion_en_ciclo | `include_loop` |
+| | comandos_propios_ignorados | `custom_commands_ignored` |
+| | contenido_externo_ignorado | `external_content_ignored` |
+| | macros_ignoradas | `macros_ignored` |
+| | bibliografia_no_encontrada | `bibliography_not_found` |
 | `reference_file`: origen → `source` | bibtex | `bibtex` |
 | | ris | `ris` |
 | | csl_json | `csl_json` |
@@ -107,6 +115,10 @@ Los valores que no cambian entre idiomas aparecen iguales en las dos columnas.
 | `reference`: origen_datos → `data_source` | documento | `document` |
 | | gestor | `reference_manager` |
 | | zotero | `zotero` |
+| | usuario | `user` |
+| `reference`: posicion → `position` | desde 1 | número |
+| `reference`, `citation`: corregida_en → `corrected_at` | fecha, o vacío | fecha |
+| `reference`, `citation`: descartada_en → `dismissed_at` | fecha, o vacío | fecha |
 | `reference`: tipo → `type` | articulo | `article` |
 | | libro | `book` |
 | | capitulo | `chapter` |
@@ -148,6 +160,10 @@ Los valores que no cambian entre idiomas aparecen iguales en las dos columnas.
 | | latex | `latex` |
 | | nota_pie | `footnote` |
 | `citation`: es_textual → `is_quotation` | sí o no | booleano |
+| `citation`: claves_sin_referencia → `missing_keys` | lista | lista |
+| `citation_reference`: confianza → `confidence` | de 0 a 1 | número |
+| `citation_reference`: origen → `origin` | extraccion | `extraction` |
+| | usuario | `user` |
 | `verdict`: seguridad → `confidence` | de 0 a 1 | número |
 | `verdict`: nivel_evidencia → `evidence_level` | los de `source_text` | los de `source_text` |
 | `special_check`: tipo → `type` | cita_textual | `quotation` |

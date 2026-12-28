@@ -2,6 +2,7 @@ from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import CheckConstraint, ForeignKey, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from rigor.adapters.postgres.tables.base import Base, Identified, enum_type, parent
@@ -45,6 +46,8 @@ class DocumentVersionRow(Identified, Base):
         enum_type(AnalysisLevel, "analysis_level")
     )
     status: Mapped[DocumentStatus] = mapped_column(enum_type(DocumentStatus, "document_status"))
+    extracted_text_path: Mapped[str | None]
+    extraction_warnings: Mapped[list[str]] = mapped_column(JSONB)
     created_at: Mapped[datetime]
 
 

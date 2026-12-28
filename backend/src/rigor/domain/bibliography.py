@@ -8,6 +8,7 @@ from rigor.domain.validation import (
     JsonValue,
     require,
     require_fraction,
+    require_positive,
     require_text,
     require_timezone,
     utc_now,
@@ -18,6 +19,7 @@ class ReferenceDataSource(StrEnum):
     DOCUMENT = "document"
     REFERENCE_MANAGER = "reference_manager"
     ZOTERO = "zotero"
+    USER = "user"
 
 
 class ReferenceType(StrEnum):
@@ -58,6 +60,7 @@ class RetractionStatus(StrEnum):
 class Reference:
     id: UUID = field(default_factory=uuid4)
     document_version_id: UUID
+    position: int
     key: str
     original_text: str | None = None
     data_source: ReferenceDataSource
@@ -72,9 +75,21 @@ class Reference:
     url: str | None = None
     abstract: str | None = None
     type: ReferenceType
+    corrected_at: datetime | None = None
+    dismissed_at: datetime | None = None
 
     def __post_init__(self) -> None:
+        require_positive("position", self.position)
         require_text("key", self.key)
+        require_timezone("corrected_at", self.corrected_at)
+        require_timezone("dismissed_at", self.dismissed_at)
+
+    @property
+    def is_from_user(self) -> bool:
+        """Lo que añadió, corrigió o descartó una persona no lo cambia otra extracción."""
+        return self.data_source is ReferenceDataSource.USER or bool(
+            self.corrected_at or self.dismissed_at
+        )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

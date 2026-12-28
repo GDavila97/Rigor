@@ -19,7 +19,7 @@ La fuente de verdad son las migraciones de `backend/migrations`. Una prueba comp
 | `eval` | Datos de evaluación, separados de los de uso | Migración `0001` |
 | `procrastinate` | Cola de trabajos | Migración `0002`, con una copia del esquema de la librería |
 
-La migración `0003` añade a `public` lo que necesita el acceso: `password_reset`, `login_throttle` y las columnas `user_account.disabled_at`, `invitation.revoked_at` y `session.last_seen_at`.
+La migración `0003` añade a `public` lo que necesita el acceso: `password_reset`, `login_throttle` y las columnas `user_account.disabled_at`, `invitation.revoked_at` y `session.last_seen_at`. La `0004` añade lo que necesita la [extracción](extraction.md): la ruta del texto extraído y sus avisos, la posición de cada referencia, la confianza y el origen de cada enlace, y las marcas de lo corregido o descartado.
 
 ## Entidades y relaciones
 
@@ -83,6 +83,8 @@ erDiagram
 | `invitation` | Hay una abierta por correo como máximo, es decir, sin usar ni revocar |
 | `password_reset` | Hay uno por cuenta como máximo |
 | `document_version` | El número es único dentro del proyecto y empieza en 1 |
+| `reference` | La clave es única dentro del documento, y la posición empieza en 1 |
+| `citation_reference` | La confianza va de 0 a 1 |
 | `reference_resolution` | Hay una por referencia; lleva proveedor si la referencia se encontró |
 | `source_text` | Solo las fuentes de acceso abierto pueden usar un `shared_file`; un PDF propio nunca se comparte |
 | `passage` | El vector y el modelo que lo calculó se registran juntos |
@@ -100,6 +102,13 @@ erDiagram
 
 Las reglas de uso están en [cuentas y acceso](auth.md).
 
+## Extracción y correcciones
+
+- El texto del documento, por párrafos, va en un archivo JSON de la carpeta del proyecto. `document_version.extracted_text_path` guarda su ruta. `citation.start_offset` y `end_offset` son posiciones en ese texto, con los párrafos separados por un salto de línea.
+- `citation.missing_keys` guarda lo que la cita señala y no está en la bibliografía.
+- Lo corregido o descartado por una persona lleva `corrected_at` o `dismissed_at`. Una referencia añadida a mano tiene `data_source` con el valor `user`, y un enlace hecho a mano, `origin` con el valor `user`. Otra extracción no cambia nada de esto ([ADR-0020](adr/0020-las-correcciones-sobreviven-a-otra-extraccion.md)).
+- La unicidad de `reference.key` se comprueba al confirmar la transacción, porque una nueva extracción puede intercambiar claves.
+
 ## Vectores
 
 `passage.embedding` es un `vector(768)`, la dimensión del primer modelo candidato. Cambiarla exige una migración que cambie el tipo de la columna y vuelva a calcular los vectores. `embedding_model_id` identifica el modelo que produjo cada uno: solo se pueden comparar vectores del mismo modelo.
@@ -111,7 +120,7 @@ La búsqueda ordena por distancia coseno y se limita a las fuentes indicadas. Cu
 | Tabla | Columnas | Para qué |
 |---|---|---|
 | `passage` | `embedding`, HNSW con distancia coseno | Búsqueda de pasajes parecidos |
-| `reference` | `document_version_id`; `doi` | Bibliografía de un documento; búsqueda por DOI |
+| `reference` | `document_version_id`, `key`, único; `doi` | Bibliografía de un documento; búsqueda por DOI |
 | `citation` | `document_version_id`, `page` | Citas de un documento, por página |
 | `verdict` | `claim_id`, `reference_id`; `label`; `evidence_level` | Veredicto de una afirmación; filtros de resultados |
 | `external_cache` | `provider`, `query_key`, único; `expires_at` | Consulta y vencimiento de la caché |
@@ -165,7 +174,7 @@ Se ejecutan aparte de la app, con el rol `rigor_migrations` y la conexión de `M
 uv run --env-file .env alembic upgrade head      # aplicar las pendientes
 uv run --env-file .env alembic downgrade -1      # deshacer la última
 uv run --env-file .env alembic check             # comparar los modelos con la base
-uv run --env-file .env alembic revision --autogenerate --rev-id 0004 -m "descripción"
+uv run --env-file .env alembic revision --autogenerate --rev-id 0005 -m "descripción"
 ```
 
 Deshacer una migración borra los datos de las tablas que elimina.

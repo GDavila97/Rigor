@@ -1,5 +1,6 @@
 import re
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import PurePosixPath
 
 from rigor.domain.validation import require
@@ -7,6 +8,13 @@ from rigor.domain.validation import require
 EMAIL_PATTERN = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 SHA256_PATTERN = re.compile(r"[0-9a-f]{64}")
 MAX_EMAIL_LENGTH = 254
+
+
+class RecordOrigin(StrEnum):
+    """Quién puso un dato: la extracción o la persona que la corrigió."""
+
+    EXTRACTION = "extraction"
+    USER = "user"
 
 
 @dataclass(frozen=True, slots=True)

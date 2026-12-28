@@ -13,7 +13,7 @@ from rigor.adapters.postgres.tables.operations import (
     SettingRow,
 )
 from rigor.adapters.postgres.tables.projects import DocumentVersionRow
-from rigor.domain.jobs import ACTIVE_STATUSES, AnalysisJob, Checkpoint
+from rigor.domain.jobs import ACTIVE_STATUSES, AnalysisJob, Checkpoint, JobType
 from rigor.domain.operations import ExternalCacheEntry, ModelType, ModelVersion, Setting
 from rigor.domain.validation import JsonObject
 
@@ -59,6 +59,17 @@ class PostgresAnalysisJobRepository:
         row.started_at = job.started_at
         row.finished_at = job.finished_at
         self._session.flush()
+
+    def find_latest(self, version_id: UUID, job_type: JobType) -> AnalysisJob | None:
+        row = self._session.scalar(
+            select(AnalysisJobRow)
+            .where(
+                AnalysisJobRow.document_version_id == version_id, AnalysisJobRow.type == job_type
+            )
+            .order_by(AnalysisJobRow.queue_job_id.desc().nulls_last())
+            .limit(1)
+        )
+        return _to_job(row) if row else None
 
     def list_active_by_project(self, project_id: UUID) -> list[AnalysisJob]:
         rows = self._session.scalars(

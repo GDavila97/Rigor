@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import timedelta
 from uuid import uuid4
 
@@ -7,14 +8,18 @@ from sqlalchemy.exc import IntegrityError
 from rigor.bootstrap import Container
 from rigor.domain import evaluation
 from rigor.domain.accounts import ExternalProvider, UserAccount
+from rigor.domain.bibliography import ReferenceDataSource
+from rigor.domain.citations import CitationReference
 from rigor.domain.operations import ExternalCacheEntry, ModelType, ModelVersion, Setting
+from rigor.domain.projects import ExtractionWarning
 from rigor.domain.sources import EvidenceLevel, SourceText
-from rigor.domain.values import EmailAddress
+from rigor.domain.values import EmailAddress, RecordOrigin, StoragePath
 from rigor.domain.verdicts import VerdictLabel
 from support.factories import (
     NOW,
     FullProject,
     add_full_project,
+    make_citation,
     make_document_version,
     make_external_identity,
     make_invitation,
@@ -103,6 +108,46 @@ def test_citations_and_verdicts(container: Container, full: FullProject) -> None
         assert verdicts.list_by_claim(full.claim.id) == [full.verdict]
         assert verdicts.get_trace(full.verdict.id) == full.trace
         assert verdicts.get_combined(full.citation.id) == full.combined_verdict
+
+
+def test_extracted_and_corrected_data(container: Container, full: FullProject) -> None:
+    version = replace(
+        make_document_version(full.project.id, number=2),
+        extracted_text_path=StoragePath("projects/p/texto.json"),
+        extraction_warnings=(ExtractionWarning.INCLUDE_LOOP, ExtractionWarning.MACROS_IGNORED),
+    )
+    reference = replace(
+        make_reference(version.id),
+        position=7,
+        data_source=ReferenceDataSource.USER,
+        corrected_at=NOW,
+        dismissed_at=NOW + timedelta(hours=1),
+    )
+    citation = replace(
+        make_citation(version.id),
+        missing_keys=("soto2015", "ruiz2019"),
+        corrected_at=NOW,
+        dismissed_at=NOW + timedelta(hours=1),
+    )
+    link = CitationReference(
+        citation_id=citation.id,
+        reference_id=reference.id,
+        position=2,
+        confidence=0.35,
+        origin=RecordOrigin.USER,
+    )
+    with container.open_unit_of_work() as work:
+        work.document_versions.add(version)
+        work.references.add(reference)
+        work.citations.add(citation)
+        work.citations.add_reference(link)
+        work.commit()
+
+    with container.open_unit_of_work() as work:
+        assert work.document_versions.get(version.id) == version
+        assert work.references.list_by_document_version(version.id) == [reference]
+        assert work.citations.list_by_document_version(version.id) == [citation]
+        assert work.citations.list_references(citation.id) == [link]
 
 
 def test_missing_records_are_none(container: Container) -> None:

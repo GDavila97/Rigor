@@ -23,3 +23,4 @@ Cada decisión relevante tiene su ADR. Si un cambio contradice uno, primero se p
 | [0017](0017-borrado-por-llaves-foraneas.md) | Borrado de un proyecto mediante llaves foráneas | Aceptada |
 | [0018](0018-codigo-de-configuracion.md) | Código de configuración para el primer administrador | Aceptada |
 | [0019](0019-proyectos-privados-tambien-para-el-administrador.md) | El administrador no ve proyectos ajenos | Aceptada |
+| [0020](0020-las-correcciones-sobreviven-a-otra-extraccion.md) | Las correcciones sobreviven a otra extracción | Aceptada |

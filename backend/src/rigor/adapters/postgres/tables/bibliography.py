@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint
+from sqlalchemy import CheckConstraint, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -18,8 +18,14 @@ from rigor.domain.validation import JsonObject
 
 class ReferenceRow(Identified, Base):
     __tablename__ = "reference"
+    __table_args__ = (
+        # Se comprueba al confirmar: otra extracción puede intercambiar dos claves.
+        UniqueConstraint("document_version_id", "key", deferrable=True, initially="DEFERRED"),
+        CheckConstraint("position >= 1", name="position_positive"),
+    )
 
-    document_version_id: Mapped[UUID] = parent("document_version.id", index=True)
+    document_version_id: Mapped[UUID] = parent("document_version.id")
+    position: Mapped[int]
     key: Mapped[str]
     original_text: Mapped[str | None]
     data_source: Mapped[ReferenceDataSource] = mapped_column(
@@ -36,6 +42,8 @@ class ReferenceRow(Identified, Base):
     url: Mapped[str | None]
     abstract: Mapped[str | None]
     type: Mapped[ReferenceType] = mapped_column(enum_type(ReferenceType, "reference_type"))
+    corrected_at: Mapped[datetime | None]
+    dismissed_at: Mapped[datetime | None]
 
 
 class ReferenceResolutionRow(Identified, Base):

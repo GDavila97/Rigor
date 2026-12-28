@@ -133,6 +133,7 @@ def make_document_version(project_id: UUID, number: int = 1) -> DocumentVersion:
 def make_reference(document_version_id: UUID, key: str = "moreno2021") -> Reference:
     return Reference(
         document_version_id=document_version_id,
+        position=1,
         key=key,
         original_text="Moreno, A. (2021). Un estudio.",
         data_source=ReferenceDataSource.DOCUMENT,

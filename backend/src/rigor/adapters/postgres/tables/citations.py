@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import CheckConstraint, Computed, Index, UniqueConstraint
@@ -7,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from rigor.adapters.postgres.tables.base import Base, Identified, enum_type, parent
 from rigor.domain.citations import CitationStyle, SpecialCheckResult, SpecialCheckType
 from rigor.domain.validation import JsonObject
+from rigor.domain.values import RecordOrigin
 
 
 class CitationRow(Identified, Base):
@@ -29,6 +31,9 @@ class CitationRow(Identified, Base):
     is_quotation: Mapped[bool] = mapped_column(Computed("quoted_text IS NOT NULL", persisted=True))
     quoted_text: Mapped[str | None]
     cited_page: Mapped[str | None]
+    missing_keys: Mapped[list[str]] = mapped_column(JSONB)
+    corrected_at: Mapped[datetime | None]
+    dismissed_at: Mapped[datetime | None]
 
 
 class CitationReferenceRow(Base):
@@ -36,11 +41,14 @@ class CitationReferenceRow(Base):
     __table_args__ = (
         UniqueConstraint("citation_id", "position"),
         CheckConstraint("position >= 1", name="position_positive"),
+        CheckConstraint("confidence BETWEEN 0 AND 1", name="confidence_range"),
     )
 
     citation_id: Mapped[UUID] = parent("citation.id", primary_key=True)
     reference_id: Mapped[UUID] = parent("reference.id", primary_key=True, index=True)
     position: Mapped[int]
+    confidence: Mapped[float]
+    origin: Mapped[RecordOrigin] = mapped_column(enum_type(RecordOrigin, "record_origin"))
 
 
 class ClaimRow(Identified, Base):
