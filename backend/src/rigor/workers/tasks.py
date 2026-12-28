@@ -7,8 +7,11 @@ from procrastinate import App, JobContext, RetryStrategy
 from procrastinate.connector import BaseConnector
 from procrastinate.jobs import Job, Status
 
+from rigor.application.extraction import EXTRACTION_TASK
+from rigor.pipeline.extraction import build_extraction_steps
 from rigor.pipeline.file_check import FILE_CHECK_TASK, build_file_check_steps
 from rigor.pipeline.runner import JobRunner, JobStoppedError, Step
+from rigor.ports.extractor import Extractors
 from rigor.ports.file_storage import FileStorage
 from rigor.ports.job_queue import QueueName
 from rigor.ports.unit_of_work import UnitOfWorkFactory
@@ -26,6 +29,7 @@ def create_worker_app(
     connector: BaseConnector,
     open_unit_of_work: UnitOfWorkFactory,
     storage: FileStorage,
+    extractors: Extractors,
     *,
     retry_seconds: int = FIRST_RETRY_SECONDS,
 ) -> App:
@@ -33,6 +37,7 @@ def create_worker_app(
     runner = JobRunner(open_unit_of_work, storage)
     retry = RetryStrategy(max_attempts=MAX_RETRIES, linear_wait=retry_seconds, wait=retry_seconds)
     pipelines: Mapping[str, Sequence[Step]] = {
+        EXTRACTION_TASK: build_extraction_steps(open_unit_of_work, storage, extractors),
         FILE_CHECK_TASK: build_file_check_steps(open_unit_of_work, storage),
     }
     for name, steps in pipelines.items():

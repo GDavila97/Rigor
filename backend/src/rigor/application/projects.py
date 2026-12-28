@@ -1,27 +1,15 @@
 from dataclasses import dataclass, replace
-from typing import BinaryIO
 from uuid import UUID
 
 from rigor.domain.errors import ConflictError, NotFoundError
 from rigor.domain.jobs import JobStatus
-from rigor.domain.projects import (
-    AnalysisLevel,
-    DocumentFormat,
-    DocumentVersion,
-    Project,
-    ProjectStatus,
-)
+from rigor.domain.projects import Project, ProjectStatus
 from rigor.domain.validation import utc_now
-from rigor.ports.file_storage import FileExtension, FileStorage
+from rigor.ports.file_storage import FileStorage
 from rigor.ports.unit_of_work import UnitOfWorkFactory
 
 # El mismo mensaje si no existe o si es de otra persona: no revela cuál de las dos.
 PROJECT_NOT_FOUND = "No existe el proyecto"
-FORMAT_EXTENSIONS = {
-    DocumentFormat.PDF: FileExtension.PDF,
-    DocumentFormat.DOCX: FileExtension.DOCX,
-    DocumentFormat.LATEX: FileExtension.TEX,
-}
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,46 +60,6 @@ class UpdateProject:
             work.projects.update(updated)
             work.commit()
         return updated
-
-
-@dataclass(frozen=True, slots=True)
-class CreateDocumentVersion:
-    open_unit_of_work: UnitOfWorkFactory
-    storage: FileStorage
-
-    def __call__(
-        self,
-        *,
-        project_id: UUID,
-        owner_id: UUID,
-        file_name: str,
-        document_format: DocumentFormat,
-        analysis_level: AnalysisLevel,
-        content: BinaryIO,
-    ) -> DocumentVersion:
-        with self.open_unit_of_work() as work:
-            project = work.projects.lock_owned(project_id, owner_id)
-            if project is None or project.status is ProjectStatus.DELETING:
-                raise NotFoundError(PROJECT_NOT_FOUND)
-            stored = self.storage.save_project_file(
-                project_id, content, FORMAT_EXTENSIONS[document_format]
-            )
-            try:
-                version = DocumentVersion(
-                    project_id=project_id,
-                    number=work.document_versions.next_number(project_id),
-                    file_name=file_name,
-                    format=document_format,
-                    sha256=stored.sha256,
-                    file_path=stored.path,
-                    analysis_level=analysis_level,
-                )
-                work.document_versions.add(version)
-                work.commit()
-            except Exception:
-                self.storage.delete_file(stored.path)
-                raise
-        return version
 
 
 @dataclass(frozen=True, slots=True)

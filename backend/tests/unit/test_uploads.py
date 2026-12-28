@@ -39,6 +39,7 @@ def check(
         ("\\section{Introducción}".encode(), FileExtension.TEX),
         ("\\section{Introducción}".encode("latin-1"), FileExtension.TEX),
         (b"a" * 200_000, FileExtension.TEX),
+        (b"@article{a, title={Uno}}", FileExtension.BIB),
     ],
 )
 def test_accepts_valid_files_and_rewinds_them(content: bytes, expected: FileExtension) -> None:
@@ -57,6 +58,7 @@ def test_accepts_valid_files_and_rewinds_them(content: bytes, expected: FileExte
         (b"%PDF-1.7", FileExtension.TEX, "no es un archivo de texto"),
         (b"texto\0binario", FileExtension.TEX, "no es un archivo de texto"),
         (b"a" * 100_000 + b"\0", FileExtension.TEX, "no es un archivo de texto"),
+        (make_zip(DOCX), FileExtension.BIB, "no es un archivo de texto"),
         (b"PK\x03\x04 cortado", FileExtension.ZIP, "dañado"),
         (b"PK\x03\x04" + make_zip(DOCX)[:-30], FileExtension.ZIP, "dañado"),
     ],

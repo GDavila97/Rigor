@@ -7,6 +7,7 @@ import structlog
 from fastapi import Depends, FastAPI
 from sqlalchemy.exc import DBAPIError
 from starlette.concurrency import run_in_threadpool
+from starlette.middleware.body_limit import RequestBodyLimitMiddleware
 from starlette.middleware.cors import CORSMiddleware
 
 from rigor.api.access import router as access_router
@@ -20,6 +21,7 @@ from rigor.api.dependencies import (
     require_csrf,
     require_session,
 )
+from rigor.api.documents import router as documents_router
 from rigor.api.errors import ErrorResponse, register_error_handlers
 from rigor.api.headers import SecurityHeadersMiddleware
 from rigor.api.health import router as health_router
@@ -31,6 +33,9 @@ from rigor.bootstrap import build_access_services, build_container, derive_key
 from rigor.config import Settings, load_settings
 from rigor.logs import configure_logging
 from rigor.monitoring import configure_monitoring
+
+# Para las peticiones JSON. La subida de documentos define su propio límite.
+MAX_BODY_BYTES = 1024 * 1024
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -78,6 +83,9 @@ def _build_context(settings: Settings) -> ApiContext:
 
 
 def _add_middleware(app: FastAPI, settings: Settings) -> None:
+    # Cada uno envuelve a los anteriores. Con `FastAPI(max_body_size=...)`, el límite quedaría por
+    # fuera y su respuesta saldría sin las cabeceras de seguridad.
+    app.add_middleware(RequestBodyLimitMiddleware, max_body_size=MAX_BODY_BYTES)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.web_origin],
@@ -85,7 +93,6 @@ def _add_middleware(app: FastAPI, settings: Settings) -> None:
         allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["Content-Type", CSRF_HEADER],
     )
-    # El último añadido envuelve a los demás.
     app.add_middleware(SecurityHeadersMiddleware, trusted=settings.trusted_proxies)
 
 
@@ -95,6 +102,7 @@ def _add_routes(app: FastAPI) -> None:
     app.include_router(access_router, dependencies=[Depends(limit_requests), Depends(require_csrf)])
     app.include_router(account_router, dependencies=private)
     app.include_router(projects_router, dependencies=private)
+    app.include_router(documents_router, dependencies=private)
     app.include_router(admin_router, dependencies=[*private, Depends(require_admin)])
 
 

@@ -15,6 +15,7 @@ from rigor.domain.errors import (
     DomainError,
     ForbiddenError,
     InvalidCredentialsError,
+    InvalidTransitionError,
     InvalidValueError,
     NotFoundError,
     TooManyAttemptsError,
@@ -26,12 +27,14 @@ logger = structlog.get_logger(__name__)
 DOMAIN_ERROR_STATUS = {
     NotFoundError: HTTPStatus.NOT_FOUND,
     ConflictError: HTTPStatus.CONFLICT,
+    InvalidTransitionError: HTTPStatus.CONFLICT,
     ForbiddenError: HTTPStatus.FORBIDDEN,
     InvalidCredentialsError: HTTPStatus.UNAUTHORIZED,
     UnauthenticatedError: HTTPStatus.UNAUTHORIZED,
 }
 STATUS_MESSAGES = {
     HTTPStatus.NOT_FOUND: "No se encontró lo solicitado",
+    HTTPStatus.CONTENT_TOO_LARGE: "La petición supera el tamaño permitido",
     HTTPStatus.METHOD_NOT_ALLOWED: "Operación no permitida en esta dirección",
 }
 FIELD_MESSAGES = {
@@ -40,6 +43,8 @@ FIELD_MESSAGES = {
     "string_type": "debe ser texto",
     "uuid_type": "debe ser un identificador válido",
     "uuid_parsing": "debe ser un identificador válido",
+    "greater_than_equal": "es menor que el mínimo permitido",
+    "less_than_equal": "supera el máximo permitido",
     "json_invalid": "no es JSON válido",
 }
 REQUEST_LOCATIONS = {"body", "query", "path", "header", "cookie"}

@@ -9,7 +9,8 @@ from sqlalchemy import func, select, text
 
 from rigor.adapters.postgres.tables import Base
 from rigor.application.analysis_jobs import EnqueueAnalysisJob
-from rigor.application.projects import CreateDocumentVersion, CreateProject, DeleteProject
+from rigor.application.documents import UploadDocument, UploadedFile
+from rigor.application.projects import CreateProject, DeleteProject
 from rigor.application.shared_sources import AttachOpenAccessSource, RemoveSourceText
 from rigor.bootstrap import Container
 from rigor.config import Settings
@@ -18,8 +19,6 @@ from rigor.domain.errors import ConflictError, InvalidValueError, NotFoundError
 from rigor.domain.jobs import JobType
 from rigor.domain.operations import ModelVersion
 from rigor.domain.projects import (
-    AnalysisLevel,
-    DocumentFormat,
     DocumentVersion,
     Project,
     ProjectStatus,
@@ -27,6 +26,7 @@ from rigor.domain.projects import (
 from rigor.domain.sources import SourceText
 from rigor.domain.validation import utc_now
 from rigor.ports.job_queue import QueueName
+from support.documents import EMPTY_PDF
 from support.factories import (
     FullProject,
     add_full_project,
@@ -74,13 +74,10 @@ class Scenario:
         )
 
     def create_version(self, project_id: UUID, file_name: str = "tesis.pdf") -> DocumentVersion:
-        return CreateDocumentVersion(self.container.open_unit_of_work, self.container.storage)(
+        return UploadDocument(self.container.open_unit_of_work, self.container.storage)(
             project_id=project_id,
             owner_id=self.user.id,
-            file_name=file_name,
-            document_format=DocumentFormat.PDF,
-            analysis_level=AnalysisLevel.BASIC,
-            content=BytesIO(b"documento"),
+            document=UploadedFile(name=file_name, content=BytesIO(EMPTY_PDF)),
         )
 
     def delete_project(self, project_id: UUID) -> None:
@@ -167,7 +164,8 @@ def test_deleting_a_project_keeps_the_others(scenario: Scenario) -> None:
 def test_deleting_a_project_withdraws_its_queued_jobs(scenario: Scenario) -> None:
     version = scenario.create_version(scenario.create_project().id)
     scenario.enqueue(version.id)
-    assert scenario.queued_jobs() == 1
+    # El que se acaba de encolar y el de la extracción.
+    assert scenario.queued_jobs() == 2
 
     scenario.delete_project(version.project_id)
 
@@ -195,7 +193,7 @@ def test_deleting_an_unknown_project(scenario: Scenario) -> None:
 def test_document_versions_are_numbered_and_stored(scenario: Scenario) -> None:
     project = scenario.create_project()
 
-    first = scenario.create_version(project.id, file_name="../../etc/passwd")
+    first = scenario.create_version(project.id, file_name="../../etc/passwd.pdf")
     second = scenario.create_version(project.id)
 
     assert (first.number, second.number) == (1, 2)
@@ -219,7 +217,7 @@ def test_a_rejected_version_leaves_no_file(scenario: Scenario) -> None:
     project = scenario.create_project()
 
     with pytest.raises(InvalidValueError):
-        scenario.create_version(project.id, file_name="")
+        scenario.create_version(project.id, file_name="x" * 300 + ".pdf")
 
     assert scenario.files() == set()
 

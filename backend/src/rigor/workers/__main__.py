@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 from procrastinate import PsycopgConnector
 
-from rigor.bootstrap import build_container
+from rigor.bootstrap import build_container, build_extractors
 from rigor.config import Settings, load_settings
 from rigor.logs import configure_logging
 from rigor.monitoring import configure_monitoring
@@ -23,7 +23,9 @@ async def run_worker(settings: Settings, queue: QueueName, *, wait: bool = True)
         conninfo=str(settings.database_url),
         kwargs={"options": "-c search_path=procrastinate"},
     )
-    app = create_worker_app(connector, container.open_unit_of_work, container.storage)
+    app = create_worker_app(
+        connector, container.open_unit_of_work, container.storage, build_extractors(settings)
+    )
     try:
         async with app.open_async():
             await app.run_worker_async(

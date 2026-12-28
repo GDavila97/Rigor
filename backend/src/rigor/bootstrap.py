@@ -9,6 +9,9 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import sessionmaker
 
 from rigor.adapters.disk.file_storage import DiskFileStorage
+from rigor.adapters.documents.docx import DocxExtractor
+from rigor.adapters.documents.grobid import GrobidClient, PdfExtractor
+from rigor.adapters.documents.latex import LatexExtractor
 from rigor.adapters.oauth.providers import (
     GITHUB,
     GOOGLE,
@@ -25,7 +28,9 @@ from rigor.application.access.links import LinkDelivery
 from rigor.application.access.passwords import PasswordReplacement
 from rigor.config import OAuthCredentials, Settings
 from rigor.domain.accounts import ExternalProvider
+from rigor.domain.projects import DocumentFormat
 from rigor.domain.values import EmailAddress
+from rigor.ports.extractor import Extractors
 from rigor.ports.file_storage import FileStorage
 from rigor.ports.identity_provider import IdentityProvider
 from rigor.ports.unit_of_work import UnitOfWork
@@ -62,6 +67,15 @@ def build_container(settings: Settings) -> Container:
         engine=create_database_engine(settings.database_url, SEARCH_PATH_WITH_QUEUE),
         storage=DiskFileStorage(settings.data_dir),
     )
+
+
+def build_extractors(settings: Settings) -> Extractors:
+    grobid = GrobidClient(str(settings.grobid_url), timeout_seconds=settings.grobid_timeout_seconds)
+    return {
+        DocumentFormat.PDF: PdfExtractor(grobid),
+        DocumentFormat.DOCX: DocxExtractor(),
+        DocumentFormat.LATEX: LatexExtractor(),
+    }
 
 
 def build_access_services(settings: Settings, container: Container) -> AccessServices:

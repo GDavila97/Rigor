@@ -2,37 +2,38 @@ import asyncio
 import threading
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from io import BufferedReader, BytesIO
 from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
-from procrastinate import App, PsycopgConnector
+from procrastinate import App
 from sqlalchemy import text
 
 from rigor.adapters.disk.file_storage import DiskFileStorage
 from rigor.application.analysis_jobs import EnqueueAnalysisJob
-from rigor.application.projects import CreateDocumentVersion, CreateProject
+from rigor.application.projects import CreateProject
 from rigor.bootstrap import Container
 from rigor.config import Settings
 from rigor.domain.accounts import UserAccount
 from rigor.domain.errors import NotFoundError
 from rigor.domain.jobs import AnalysisJob, JobStatus, JobType
-from rigor.domain.projects import AnalysisLevel, DocumentFormat, DocumentVersion
+from rigor.domain.projects import DocumentVersion
 from rigor.domain.validation import JsonObject
 from rigor.domain.values import StoragePath
 from rigor.pipeline.file_check import FILE_CHECK_TASK, build_file_check_steps
 from rigor.pipeline.runner import JobRunner, JobStoppedError, Step, StepContext
+from rigor.ports.file_storage import FileExtension
 from rigor.ports.job_queue import QueueName
 from rigor.workers.__main__ import run_worker
-from rigor.workers.tasks import MAX_RETRIES, RECOVERY_TASK, WORKER_STOPPED, create_worker_app
+from rigor.workers.tasks import MAX_RETRIES, RECOVERY_TASK, WORKER_STOPPED
+from support.factories import make_document_version
+from support.workers import create_test_worker, drain
 
 pytestmark = pytest.mark.integration
 
 SAVED_BEFORE_CRASH = "0" * 64
-# El reintento usa el reloj del equipo y la cola, el de PostgreSQL, que puede ir por detrás.
-ALREADY_DUE = -60
 
 
 class ObservedStorage(DiskFileStorage):
@@ -85,14 +86,16 @@ def version(container: Container, user: UserAccount) -> DocumentVersion:
     project = CreateProject(container.open_unit_of_work)(
         name="Tesis", description=None, owner_id=user.id
     )
-    return CreateDocumentVersion(container.open_unit_of_work, container.storage)(
-        project_id=project.id,
-        owner_id=user.id,
-        file_name="tesis.pdf",
-        document_format=DocumentFormat.PDF,
-        analysis_level=AnalysisLevel.BASIC,
-        content=BytesIO(b"documento"),
+    stored = container.storage.save_project_file(
+        project.id, BytesIO(b"documento"), FileExtension.PDF
     )
+    version = replace(
+        make_document_version(project.id), sha256=stored.sha256, file_path=stored.path
+    )
+    with container.open_unit_of_work() as work:
+        work.document_versions.add(version)
+        work.commit()
+    return version
 
 
 def enqueue(
@@ -123,20 +126,6 @@ def queue_size(container: Container) -> int:
         return connection.scalar(query, {"task": FILE_CHECK_TASK}) or 0
 
 
-def create_app(settings: Settings, container: Container, storage: DiskFileStorage) -> App:
-    connector = PsycopgConnector(
-        conninfo=str(settings.database_url), kwargs={"options": "-c search_path=procrastinate"}
-    )
-    return create_worker_app(
-        connector, container.open_unit_of_work, storage, retry_seconds=ALREADY_DUE
-    )
-
-
-async def drain(app: App, queue: QueueName) -> None:
-    async with app.open_async():
-        await app.run_worker_async(queues=[queue.value], wait=False, delete_jobs="always")
-
-
 def test_the_worker_completes_a_job(
     settings: Settings, container: Container, version: DocumentVersion
 ) -> None:
@@ -157,7 +146,7 @@ def test_a_failed_job_is_retried_from_its_checkpoint(
     job = enqueue(container, version)
     storage = ObservedStorage(settings.data_dir, failures=2)
 
-    asyncio.run(drain(create_app(settings, container, storage), QueueName.CPU))
+    asyncio.run(drain(create_test_worker(settings, container, storage), QueueName.CPU))
 
     finished = read_job(container, job.id)
     assert finished.status is JobStatus.COMPLETED
@@ -171,7 +160,7 @@ def test_a_job_that_keeps_failing_ends_with_an_error(
     job = enqueue(container, version)
     storage = ObservedStorage(settings.data_dir, failures=100)
 
-    asyncio.run(drain(create_app(settings, container, storage), QueueName.CPU))
+    asyncio.run(drain(create_test_worker(settings, container, storage), QueueName.CPU))
 
     finished = read_job(container, job.id)
     assert (finished.status, finished.error) == (JobStatus.FAILED, "OSError")
@@ -225,7 +214,10 @@ def test_a_job_cancelled_halfway_stops_without_failing(
             return super().open(path)
 
     asyncio.run(
-        drain(create_app(settings, container, CancellingStorage(settings.data_dir)), QueueName.CPU)
+        drain(
+            create_test_worker(settings, container, CancellingStorage(settings.data_dir)),
+            QueueName.CPU,
+        )
     )
 
     assert read_job(container, job.id).status is JobStatus.CANCELLED
@@ -269,7 +261,7 @@ def test_the_gpu_runs_one_job_at_a_time_even_with_two_workers(
     storage = ObservedStorage(settings.data_dir, seconds=0.1)
 
     async def run_two_workers() -> None:
-        workers = [create_app(settings, container, storage) for _ in range(2)]
+        workers = [create_test_worker(settings, container, storage) for _ in range(2)]
         await asyncio.gather(*(drain(worker, QueueName.GPU) for worker in workers))
 
     asyncio.run(run_two_workers())
@@ -318,7 +310,7 @@ def test_a_job_resumes_after_its_worker_crashes(
     job = enqueue(container, version)
     simulate_crash(container, job, attempts=0)
     interrupted = read_job(container, job.id)
-    app = create_app(settings, container, DiskFileStorage(settings.data_dir))
+    app = create_test_worker(settings, container, DiskFileStorage(settings.data_dir))
 
     asyncio.run(recover(app))
 
@@ -336,7 +328,9 @@ def test_a_job_that_keeps_stopping_its_worker_is_abandoned(
     job = enqueue(container, version)
     simulate_crash(container, job, attempts=MAX_RETRIES)
 
-    asyncio.run(recover(create_app(settings, container, DiskFileStorage(settings.data_dir))))
+    asyncio.run(
+        recover(create_test_worker(settings, container, DiskFileStorage(settings.data_dir)))
+    )
 
     finished = read_job(container, job.id)
     assert (finished.status, finished.error) == (JobStatus.FAILED, WORKER_STOPPED)
@@ -361,7 +355,9 @@ def test_recovery_also_clears_jobs_without_an_analysis(
         )
     assert queue_size(container) == 2
 
-    asyncio.run(recover(create_app(settings, container, DiskFileStorage(settings.data_dir))))
+    asyncio.run(
+        recover(create_test_worker(settings, container, DiskFileStorage(settings.data_dir)))
+    )
 
     assert queue_size(container) == 0
 

@@ -18,6 +18,7 @@ FIELD = "file"
 PDF_SIGNATURE = b"%PDF-"
 ZIP_SIGNATURE = b"PK\x03\x04"
 BINARY_SIGNATURES = (PDF_SIGNATURE, b"PK", b"\x7fELF", b"MZ", b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
+TEXT_EXTENSIONS = {FileExtension.TEX, FileExtension.BIB}
 DOCX_ENTRIES = {"[Content_Types].xml", "word/document.xml"}
 
 END_RECORD_SIGNATURE = b"PK\x05\x06"
@@ -41,13 +42,15 @@ DEFAULT_LIMITS = UploadLimits()
 
 
 def validate_upload(
-    content: BinaryIO, expected: FileExtension, limits: UploadLimits = DEFAULT_LIMITS
+    content: BinaryIO,
+    expected: FileExtension,
+    limits: UploadLimits = DEFAULT_LIMITS,
 ) -> None:
     """`content` debe permitir volver al inicio, donde queda al terminar."""
     size = content.seek(0, os.SEEK_END)
     content.seek(0)
     require(size > 0, FIELD, "está vacío")
-    is_text = expected is FileExtension.TEX
+    is_text = expected in TEXT_EXTENSIONS
     require(
         size <= (limits.max_text_bytes if is_text else limits.max_bytes),
         FIELD,
@@ -56,7 +59,7 @@ def validate_upload(
     match expected:
         case FileExtension.PDF:
             require(content.read(len(PDF_SIGNATURE)) == PDF_SIGNATURE, FIELD, "no es un PDF")
-        case FileExtension.TEX:
+        case FileExtension.TEX | FileExtension.BIB:
             _require_text(content)
         case _:
             _require_safe_zip(content, size, expected, limits)
